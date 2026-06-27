@@ -1,0 +1,14 @@
+<% content_for :title, "Payment" %>
+<div class="mb-4"><h4 class="fw-bold mb-0">Payment Detail</h4></div>
+<div class="card border-0 shadow-sm"><div class="card-body">
+  <dl class="row mb-0">
+    <dt class="col-sm-4 text-muted">Invoice</dt>
+    <dd class="col-sm-8"><%= link_to "##{@payment.invoice.id}", patient_invoice_path(@payment.invoice) %></dd>
+    <dt class="col-sm-4 text-muted">Amount</dt>
+    <dd class="col-sm-8 fw-bold fs-5">Rs <%= number_with_delimiter(@payment.amount_rupees.to_i) %></dd>
+    <dt class="col-sm-4 text-muted">Method</dt>
+    <dd class="col-sm-8"><%= @payment.payment_method.humanize %></dd>
+    <dt class="col-sm-4 text-muted">Date</dt>
+    <dd class="col-sm-8"><%= @payment.paid_at.strftime("%d %b %Y %I:%M %p") %></dd>
+  </dl>
+</div></div>

@@ -1,0 +1,34 @@
+<% content_for :title, "Payments" %>
+
+<div class="mb-4">
+  <h4 class="fw-bold mb-0">All Payments</h4>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th>
+          <th>Invoice #</th>
+          <th>Patient</th>
+          <th>Method</th>
+          <th>Amount</th>
+          <th>Recorded By</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @payments.each do |pmt| %>
+          <tr>
+            <td class="text-muted small"><%= pmt.paid_at.strftime("%b %d, %Y %I:%M %p") %></td>
+            <td><%= link_to "##{pmt.invoice.id}", admin_invoice_path(pmt.invoice), class: "text-decoration-none" %></td>
+            <td><%= pmt.invoice.patient_profile.name %></td>
+            <td><span class="badge bg-light text-dark border"><%= pmt.payment_method.humanize %></span></td>
+            <td class="fw-semibold">Rs <%= number_with_delimiter(pmt.amount_rupees.to_i) %></td>
+            <td class="text-muted small"><%= pmt.recorded_by.name %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

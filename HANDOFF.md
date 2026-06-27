@@ -2,97 +2,98 @@
 
 ## Last Session Summary
 
-Phases 1–6 complete. Prescriptions, medicines, and pharmacy workflow are now
-live. Doctors can write multi-item prescriptions; pharmacists have a tabbed
-dispense queue; patients can view their own prescriptions.
+Phases 1–7 complete. Full offline billing cycle: reception creates draft invoices
+with nested line items, issues them to patients, records manual payments (cash/card/etc.).
+Invoice auto-marks paid when fully covered. Patients view their own invoices/payments.
 
-## Files Changed In Phase 6
+## Files Changed In Phase 7
 
-- `db/migrate/20260627213830_create_medicines.rb`
-- `db/migrate/20260627213831_create_prescriptions.rb`
-- `db/migrate/20260627213833_create_prescription_items.rb`
-- `app/models/medicine.rb` — new, with UNITS/CATEGORIES constants, low_stock?
-- `app/models/prescription.rb` — 3-status enum, nested items, dispensed_by
-- `app/models/prescription_item.rb` — FREQUENCIES constant
-- `app/models/patient_profile.rb` — added has_many :prescriptions
-- `app/models/doctor_profile.rb` — added has_many :prescriptions
-- `app/policies/medicine_policy.rb` — new
-- `app/policies/prescription_policy.rb` — new, dispense? action
-- `app/controllers/admin/medicines_controller.rb` — full CRUD
-- `app/controllers/admin/prescriptions_controller.rb` — index/show/destroy
-- `app/controllers/doctor/prescriptions_controller.rb` — full CRUD + nested items
-- `app/controllers/patient/prescriptions_controller.rb` — read-only
-- `app/controllers/pharmacy/prescriptions_controller.rb` — tabbed queue + dispense
-- `app/controllers/pharmacy/medicines_controller.rb` — read-only catalogue
-- `app/controllers/pharmacy/dashboards_controller.rb` — live counts
-- `app/views/admin/medicines/` — index, show, new, edit, _form
-- `app/views/admin/prescriptions/` — index, show
-- `app/views/doctor/prescriptions/` — index, show, new, edit, _form, _prescription_item_fields
-- `app/views/patient/prescriptions/` — index, show
-- `app/views/pharmacy/prescriptions/` — index (tabbed), show (with dispense button)
-- `app/views/pharmacy/medicines/` — index, show
-- `app/views/pharmacy/dashboards/show.html.erb` — real counts
-- `app/views/shared/_prescription_detail.html.erb` — shared detail partial
-- `app/views/doctor/appointments/show.html.erb` — "Write Prescription" quick link
-- `config/routes.rb` — pharmacy prescriptions dispense member route
-- `db/seeds.rb` — 8 medicines seeded
+- `db/migrate/20260627214457_create_invoices.rb`
+- `db/migrate/20260627214458_create_invoice_items.rb`
+- `db/migrate/20260627214459_create_payments.rb`
+- `app/models/invoice.rb` — 4-status enum, nested items, auto-compute, helpers
+- `app/models/invoice_item.rb` — unit_price_rupees virtual attr (×100 cents)
+- `app/models/payment.rb` — 4-method enum, after_create marks invoice paid
+- `app/models/patient_profile.rb` — added has_many :invoices
+- `app/policies/invoice_policy.rb` — issue? guard, role-based scope
+- `app/policies/payment_policy.rb`
+- `app/controllers/reception/invoices_controller.rb` — full CRUD + issue
+- `app/controllers/reception/payments_controller.rb` — new/create (Rs→cents)
+- `app/controllers/admin/invoices_controller.rb` — index/show/destroy
+- `app/controllers/admin/payments_controller.rb` — index/show
+- `app/controllers/patient/invoices_controller.rb` — read-only
+- `app/controllers/patient/payments_controller.rb` — read-only
+- `app/views/reception/invoices/` — index, show, new, edit, _form, _invoice_item_fields
+- `app/views/reception/payments/new.html.erb`
+- `app/views/admin/invoices/` — index, show
+- `app/views/admin/payments/` — index, show
+- `app/views/patient/invoices/` — index, show
+- `app/views/patient/payments/` — index, show
+- `app/views/shared/_invoice_detail.html.erb`
+- `config/routes.rb` — reception invoices :issue member, admin invoices restricted
 
-## Commands Run In Phase 6
+## Commands Run In Phase 7
 
-- `rails db:migrate` (CreateMedicines, CreatePrescriptions, CreatePrescriptionItems)
-- `rails db:seed` (8 medicines)
+- `rails db:migrate` (CreateInvoices, CreateInvoiceItems, CreatePayments)
 
 ## Current Working State
 
-- Admin: CRUD medicines, view/delete all prescriptions
-- Doctor: write prescriptions with dynamic medicine line items (JS add/remove rows)
-- Pharmacist: tabbed queue (pending/dispensed/all), one-click dispense
-- Patient: read-only prescription list and detail
-- Pharmacy dashboard: live pending count, medicine count, low-stock alert
-- Shared `_prescription_detail` partial across admin/doctor/patient/pharmacy
+- Reception: create draft invoices with line items → issue → record payments
+- Invoice auto-sets status to paid when amount_paid >= total
+- Patient: view own issued/paid invoices and payment history
+- Admin: view all invoices and payments, delete drafts
+- Money stored as integer cents; form uses rupees with ×100 conversion
+- Shared `_invoice_detail` partial shows line items + payment history
 
 ## Known Issues Or Warnings
 
-- Prescription JS uses vanilla JS (no Stimulus); works but add/remove is basic
-- No stock decrement on dispense (would need a separate stock management Phase)
-- Doctor prescription form patient select is all patients — will need search/filter in Phase 14
+- No print/PDF for invoices (Phase 14 polish)
+- InvoiceItem unit_price_cents label in admin shows paisa — use reception for creation
+- No summary totals on admin index (add in Phase 14)
 
 ## Next Agent Should Do
 
-**Phase 7 — Offline Invoices & Payments:**
+**Phase 8 — Blog / CMS Posts:**
 
 1. Generate migrations:
-   - `rails generate migration CreateInvoices patient_profile_id:references appointment_id:references status:integer subtotal_cents:integer discount_cents:integer total_cents:integer notes:text issued_at:datetime`
-   - `rails generate migration CreateInvoiceItems invoice_id:references description:string quantity:integer unit_price_cents:integer total_cents:integer`
-   - `rails generate migration CreatePayments invoice_id:references amount_cents:integer payment_method:integer recorded_by_id:bigint notes:text paid_at:datetime`
+   - `rails generate migration CreateBlogCategories name:string slug:string`
+   - `rails generate migration CreateBlogTags name:string slug:string`
+   - `rails generate migration CreateBlogPosts title:string slug:string author_id:bigint blog_category_id:references status:integer published_at:datetime`
+   - `rails generate migration CreateBlogPostTags blog_post_id:references blog_tag_id:references`
 
-2. Fix the `_id` reference bug (generator adds extra `_id`) in prescriptions + payments
+2. Add FriendlyId to BlogCategory, BlogTag, BlogPost (gem already in Gemfile):
+   - `extend FriendlyId; friendly_id :name, use: :slugged` for category/tag
+   - `friendly_id :title, use: :slugged` for post
 
 3. Models:
-   - `Invoice`: enum status (draft/issued/paid/cancelled), belongs_to patient_profile + appointment(optional), has_many invoice_items + payments; before_save compute_totals; store money as integer cents, use helpers for display
-   - `InvoiceItem`: belongs_to invoice; compute total_cents = quantity * unit_price_cents
-   - `Payment`: belongs_to invoice + recorded_by(User); enum payment_method (cash/card/bank_transfer/cheque)
+   - `BlogCategory`: name, slug, has_many :blog_posts
+   - `BlogTag`: name, slug, has_many :blog_post_tags → :blog_posts through
+   - `BlogPost`: title, slug, author(User), blog_category, status enum (draft:0/published:1),
+     published_at, `has_rich_text :body`, has_many blog_post_tags → tags through
+   - `BlogPostTag`: belongs_to blog_post, belongs_to blog_tag
 
 4. Policies:
-   - `InvoicePolicy`: reception/admin create; patient read-own; admin all
-   - `PaymentPolicy`: reception/admin create; patient read-own
+   - `BlogPostPolicy`: author or admin can create/edit; admin can publish; public can read published
 
 5. Controllers:
-   - `Admin::InvoicesController` — index/show
-   - `Reception::InvoicesController` — full CRUD (draft → issue)
-   - `Reception::PaymentsController` — create (record payment against invoice)
-   - `Patient::InvoicesController` — index/show (own)
-   - `Patient::PaymentsController` — index/show (own)
+   - `BlogPostsController` (public, no auth) — index (published only), show
+   - `Admin::BlogPostsController` — full CRUD + publish/unpublish actions
+   - `Admin::BlogCategoriesController` — full CRUD
+   - `Admin::BlogTagsController` — full CRUD
+   - `Doctor::BlogPostsController` — new/create/edit (own) — status: draft only
+   - Any `content_manager` role goes through admin namespace (already redirected there)
 
-6. Views: invoice form with nested line items (like prescriptions), payment recording form, printable invoice show
+6. Public blog views: card-style index, full-width show with Trix content
 
-7. Mark Phase 7 `[x]` in PROJECT_STATUS.md and update HANDOFF.md
+7. Run `rails db:migrate`
+
+8. Mark Phase 8 `[x]` in PROJECT_STATUS.md and update HANDOFF.md
 
 ## Do Not Do Yet
 
 - Do not add React
 - Do not add tests
-- Do not add Stripe (all payments are offline/manual)
+- Do not add Stripe
 - Do not add AI/RAG
-- Do not add blog models yet (Phase 8)
-- Do not add CMS models yet (Phase 10)
+- Do not add pg_search yet (Phase 9)
+- Do not add CMS pages yet (Phase 10)

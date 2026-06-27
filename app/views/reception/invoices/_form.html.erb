@@ -1,0 +1,92 @@
+<%= form_with model: [:reception, invoice], local: true do |f| %>
+  <% if invoice.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0"><% invoice.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Patient <span class="text-danger">*</span></label>
+      <%= f.select :patient_profile_id,
+          PatientProfile.joins(:user).order("users.name").map { |p| ["#{p.name} (#{p.patient_number})", p.id] },
+          { include_blank: "Select patient" },
+          class: "form-select #{invoice.errors[:patient_profile_id].any? ? 'is-invalid' : ''}" %>
+      <div class="invalid-feedback"><%= invoice.errors[:patient_profile_id].first %></div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Discount (Rs)</label>
+      <div class="input-group">
+        <span class="input-group-text">Rs</span>
+        <input type="number" name="invoice[discount_cents]"
+               value="<%= (invoice.discount_cents.to_i / 100.0).to_i %>"
+               class="form-control" min="0">
+      </div>
+    </div>
+    <div class="col-md-12">
+      <label class="form-label fw-semibold">Notes</label>
+      <%= f.text_area :notes, class: "form-control", rows: 2 %>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold border-bottom d-flex justify-content-between align-items-center">
+      <span>Line Items</span>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="add-item-btn">+ Add Item</button>
+    </div>
+    <div id="invoice-items">
+      <%= f.fields_for :invoice_items do |item_f| %>
+        <%= render "invoice_item_fields", f: item_f %>
+      <% end %>
+    </div>
+  </div>
+
+  <template id="invoice-item-template">
+    <div class="invoice-item border-bottom p-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label small fw-semibold">Description</label>
+          <input type="text" name="invoice[invoice_items_attributes][IDX][description]"
+                 class="form-control form-control-sm" placeholder="e.g. Consultation Fee">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Qty</label>
+          <input type="number" name="invoice[invoice_items_attributes][IDX][quantity]"
+                 class="form-control form-control-sm" value="1" min="1">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Unit Price (Rs)</label>
+          <input type="number" name="invoice[invoice_items_attributes][IDX][unit_price_rupees]"
+                 class="form-control form-control-sm" value="0" min="0" step="0.01">
+        </div>
+        <div class="col-auto">
+          <button type="button" class="btn btn-sm btn-outline-danger remove-item-btn">✕</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <div class="d-flex gap-2">
+    <%= f.submit invoice.new_record? ? "Create Invoice" : "Update Invoice", class: "btn btn-primary" %>
+    <%= link_to "Cancel", reception_invoices_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
+
+<script>
+  (function () {
+    var idx = <%= invoice.invoice_items.size %>;
+    document.getElementById('add-item-btn').addEventListener('click', function () {
+      var html = document.getElementById('invoice-item-template').innerHTML.replace(/IDX/g, idx++);
+      var wrap = document.createElement('div');
+      wrap.innerHTML = html;
+      document.getElementById('invoice-items').appendChild(wrap.firstElementChild);
+    });
+    document.getElementById('invoice-items').addEventListener('click', function (e) {
+      if (e.target.classList.contains('remove-item-btn')) {
+        var row = e.target.closest('.invoice-item');
+        var d = row.querySelector('input[name*="_destroy"]');
+        if (d) { d.value = '1'; row.style.display = 'none'; } else { row.remove(); }
+      }
+    });
+  })();
+</script>

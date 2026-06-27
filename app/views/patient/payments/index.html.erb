@@ -1,0 +1,23 @@
+<% content_for :title, "My Payments" %>
+<div class="mb-4"><h4 class="fw-bold mb-0">My Payments</h4></div>
+<% if @payments.empty? %>
+  <div class="card border-0 shadow-sm text-center py-5"><p class="text-muted mb-0">No payments yet.</p></div>
+<% else %>
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>Date</th><th>Invoice</th><th>Method</th><th>Amount</th></tr></thead>
+        <tbody>
+          <% @payments.each do |pmt| %>
+            <tr>
+              <td class="text-muted small"><%= pmt.paid_at.strftime("%b %d, %Y") %></td>
+              <td><%= link_to "##{pmt.invoice.id}", patient_invoice_path(pmt.invoice), class: "text-decoration-none" %></td>
+              <td><%= pmt.payment_method.humanize %></td>
+              <td class="fw-semibold">Rs <%= number_with_delimiter(pmt.amount_rupees.to_i) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>

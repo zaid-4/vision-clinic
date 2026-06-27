@@ -28,8 +28,8 @@ Rails.application.routes.draw do
     end
     resources :prescriptions
     resources :medicines
-    resources :invoices
-    resources :payments
+    resources :invoices, only: [ :index, :show, :destroy ]
+    resources :payments, only: [ :index, :show ]
     resources :blog_posts
     resources :blog_categories
     resources :blog_tags
@@ -78,8 +78,12 @@ Rails.application.routes.draw do
         patch :no_show
       end
     end
-    resources :invoices
-    resources :payments
+    resources :invoices do
+      member do
+        patch :issue
+      end
+    end
+    resources :payments, only: [ :new, :create ]
   end
 
   namespace :pharmacy do

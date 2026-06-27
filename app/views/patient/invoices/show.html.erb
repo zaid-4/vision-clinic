@@ -1,0 +1,11 @@
+<% content_for :title, "Invoice ##{@invoice.id}" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">Invoice #<%= @invoice.id %></h4>
+    <span class="badge bg-<%= @invoice.status_color %>"><%= @invoice.status.humanize %></span>
+  </div>
+  <%= link_to "Back", patient_invoices_path, class: "btn btn-outline-primary btn-sm" %>
+</div>
+
+<%= render "shared/invoice_detail", invoice: @invoice, payments: @payments %>

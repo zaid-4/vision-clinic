@@ -1,0 +1,63 @@
+<% content_for :title, "Record Payment" %>
+
+<div class="mb-4">
+  <h4 class="fw-bold mb-0">Record Payment</h4>
+  <p class="text-muted">Invoice #<%= @invoice.id %> — <%= @invoice.patient_profile.name %></p>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <dl class="mb-0">
+          <dt class="text-muted small">Total</dt>
+          <dd class="fw-bold">Rs <%= number_with_delimiter(@invoice.total_rupees.to_i) %></dd>
+          <dt class="text-muted small">Already Paid</dt>
+          <dd class="text-success">Rs <%= number_with_delimiter(@invoice.amount_paid.to_i) %></dd>
+          <dt class="text-muted small">Balance Due</dt>
+          <dd class="text-danger fw-bold fs-5">Rs <%= number_with_delimiter(@invoice.amount_due.to_i) %></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <%= form_with model: @payment, url: reception_payments_path, local: true do |f| %>
+          <%= f.hidden_field :invoice_id, value: @invoice.id %>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Amount (Rs) <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text">Rs</span>
+              <input type="number" name="payment[amount_cents]"
+                     value="<%= @invoice.amount_due.to_i %>"
+                     class="form-control" min="1" step="1">
+            </div>
+            <small class="text-muted">Enter full amount in Rupees</small>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Payment Method</label>
+            <%= f.select :payment_method,
+                Payment.payment_methods.keys.map { |m| [m.humanize, m] },
+                {},
+                class: "form-select" %>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Notes</label>
+            <%= f.text_area :notes, class: "form-control", rows: 2,
+                placeholder: "Reference number, remarks..." %>
+          </div>
+
+          <div class="d-flex gap-2">
+            <%= f.submit "Record Payment", class: "btn btn-success" %>
+            <%= link_to "Cancel", reception_invoice_path(@invoice), class: "btn btn-outline-secondary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

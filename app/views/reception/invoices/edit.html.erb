@@ -1,0 +1,3 @@
+<% content_for :title, "Edit Invoice ##{@invoice.id}" %>
+<div class="mb-4"><h4 class="fw-bold mb-0">Edit Invoice #<%= @invoice.id %></h4></div>
+<div class="card border-0 shadow-sm"><div class="card-body"><%= render "form", invoice: @invoice %></div></div>

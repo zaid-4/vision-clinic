@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 7 - Offline invoices and payments (next up)
+Phase 8 - Blogs, categories, tags, publishing workflow (next up)
 
 ## Setup Commands Used
 
@@ -25,7 +25,7 @@ Phase 7 - Offline invoices and payments (next up)
 - [x] Phase 4 - Appointments workflow
 - [x] Phase 5 - Patient records
 - [x] Phase 6 - Prescriptions, medicines, pharmacy workflow
-- [ ] Phase 7 - Offline invoices and payments
+- [x] Phase 7 - Offline invoices and payments
 - [ ] Phase 8 - Blogs, categories, tags, publishing workflow
 - [ ] Phase 9 - Blog search with pg_search
 - [ ] Phase 10 - Public CMS pages/sections/settings
@@ -123,14 +123,33 @@ Phase 7 - Offline invoices and payments (next up)
 - Doctor appointment show has "Write Prescription" quick link
 - Seeds: 8 eye-clinic relevant medicines
 
-## Next Recommended Task
+## Completed In Phase 7 (Invoices & Payments)
 
 **Phase 7 — Offline Invoices & Payments:**
-- `Invoice` model (linked to patient_profile, appointment, optional prescription)
-  with line items, subtotal, discount, total, status enum (draft/issued/paid/cancelled)
-- `InvoiceItem` model (description, quantity, unit_price, total)
-- `Payment` model (invoice, amount, method enum — cash/card/bank_transfer, recorded_by)
-- Reception creates invoices; admin views all
-- Patient views own invoices/payments
-- Auto-compute totals before save
-- `InvoicePolicy`, `PaymentPolicy`
+- `Invoice` model: 4-status enum (draft/issued/paid/cancelled), nested line items,
+  auto-compute totals before_save, amount_paid / amount_due helpers
+- `InvoiceItem` model: unit_price_rupees virtual attr → converts to cents
+- `Payment` model: 4-method enum (cash/card/bank_transfer/cheque), auto-marks
+  invoice paid when fully_paid? after payment created
+- `InvoicePolicy` — reception/admin CRUD, patient read-own, issue? guard
+- `PaymentPolicy` — reception/admin create, patient read-own
+- `Reception::InvoicesController` — full CRUD + issue action
+- `Reception::PaymentsController` — new/create with Rs→cents conversion
+- `Admin::InvoicesController` — index/show/destroy
+- `Admin::PaymentsController` — index/show
+- `Patient::InvoicesController` / `Patient::PaymentsController` — read-only
+- Shared `_invoice_detail` partial across admin/reception/patient
+- Rupee input for unit prices (×100 conversion in model + controller)
+
+## Next Recommended Task
+
+**Phase 8 — Blog / CMS:**
+- `BlogCategory` model (name, slug via FriendlyId)
+- `BlogTag` model (name, slug)
+- `BlogPost` model (title, slug, body via Action Text, status enum: draft/published,
+  published_at, author→User, has_many tags via join, belongs_to category)
+- `BlogPostTag` join model
+- Content manager + doctor can write posts
+- Admin can publish/unpublish
+- Public blog index + show (no auth required)
+- `BlogPostPolicy`

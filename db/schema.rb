@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_27_213833) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_27_214459) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -97,6 +97,34 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_213833) do
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
   end
 
+  create_table "invoice_items", force: :cascade do |t|
+    t.bigint "invoice_id", null: false
+    t.string "description", null: false
+    t.integer "quantity", default: 1, null: false
+    t.integer "unit_price_cents", default: 0, null: false
+    t.integer "total_cents", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id"
+  end
+
+  create_table "invoices", force: :cascade do |t|
+    t.bigint "patient_profile_id", null: false
+    t.bigint "appointment_id"
+    t.integer "status", default: 0, null: false
+    t.integer "subtotal_cents", default: 0, null: false
+    t.integer "discount_cents", default: 0, null: false
+    t.integer "total_cents", default: 0, null: false
+    t.text "notes"
+    t.datetime "issued_at"
+    t.bigint "created_by_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_id"], name: "index_invoices_on_appointment_id"
+    t.index ["created_by_id"], name: "index_invoices_on_created_by_id"
+    t.index ["patient_profile_id"], name: "index_invoices_on_patient_profile_id"
+  end
+
   create_table "medicines", force: :cascade do |t|
     t.string "name", null: false
     t.string "generic_name"
@@ -139,6 +167,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_213833) do
     t.index ["appointment_id"], name: "index_patient_records_on_appointment_id"
     t.index ["doctor_profile_id"], name: "index_patient_records_on_doctor_profile_id"
     t.index ["patient_profile_id"], name: "index_patient_records_on_patient_profile_id"
+  end
+
+  create_table "payments", force: :cascade do |t|
+    t.bigint "invoice_id", null: false
+    t.integer "amount_cents", default: 0, null: false
+    t.integer "payment_method", default: 0, null: false
+    t.text "notes"
+    t.datetime "paid_at", null: false
+    t.bigint "recorded_by_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoice_id"], name: "index_payments_on_invoice_id"
+    t.index ["recorded_by_id"], name: "index_payments_on_recorded_by_id"
   end
 
   create_table "prescription_items", force: :cascade do |t|
@@ -204,10 +245,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_213833) do
   add_foreign_key "appointments", "doctor_profiles"
   add_foreign_key "appointments", "patient_profiles"
   add_foreign_key "doctor_profiles", "users"
+  add_foreign_key "invoice_items", "invoices"
+  add_foreign_key "invoices", "appointments"
+  add_foreign_key "invoices", "patient_profiles"
+  add_foreign_key "invoices", "users", column: "created_by_id"
   add_foreign_key "patient_profiles", "users"
   add_foreign_key "patient_records", "appointments"
   add_foreign_key "patient_records", "doctor_profiles"
   add_foreign_key "patient_records", "patient_profiles"
+  add_foreign_key "payments", "invoices"
+  add_foreign_key "payments", "users", column: "recorded_by_id"
   add_foreign_key "prescription_items", "medicines"
   add_foreign_key "prescription_items", "prescriptions"
   add_foreign_key "prescriptions", "appointments"
