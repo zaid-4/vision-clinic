@@ -12,7 +12,7 @@ end
 puts "  admin: #{admin.email}"
 
 doctor = User.find_or_create_by!(email: "doctor@visionclinic.com") do |u|
-  u.name     = "Dr. Sarah Ahmed"
+  u.name     = "Sarah Ahmed"
   u.phone    = "+92-300-1234567"
   u.password = "Password1!"
   u.role     = :doctor
@@ -56,6 +56,30 @@ cm = User.find_or_create_by!(email: "content@visionclinic.com") do |u|
 end
 puts "  content_manager: #{cm.email}"
 
+puts "Seeding doctor profile..."
+
+DoctorProfile.find_or_create_by!(user: doctor) do |p|
+  p.specialization    = "Ophthalmology"
+  p.qualification     = "MBBS, FCPS (Ophthalmology)"
+  p.bio               = "Dr. Sarah Ahmed is a specialist in medical and surgical eye care with over 10 years of clinical experience."
+  p.consultation_fee  = 1500.00
+  p.active            = true
+end
+puts "  doctor profile created"
+
+puts "Seeding patient profile..."
+
+PatientProfile.find_or_create_by!(user: patient) do |p|
+  p.date_of_birth             = Date.new(1990, 5, 15)
+  p.gender                    = :male
+  p.blood_group                = "O+"
+  p.address                   = "House 12, Street 5, F-7/1, Islamabad"
+  p.emergency_contact_name    = "Sara Khan"
+  p.emergency_contact_phone   = "+92-300-9998877"
+end
+puts "  patient profile created (#{patient.patient_profile.patient_number})"
+
+puts ""
 puts "Seeding complete!"
 puts ""
 puts "Sample accounts (password: Password1!):"

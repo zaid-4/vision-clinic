@@ -2,27 +2,26 @@
 
 ## Current Phase
 
-Phase 1 - Auth, Users, Roles (next up)
+Phase 4 - Appointments workflow (next up)
 
 ## Setup Commands Used
 
 - `rails new . --database=postgresql --css=bootstrap --skip-test --force`
-- `bundle install` (devise, pundit, pg_search, pagy, friendly_id, image_processing, paper_trail, letter_opener)
-- `rails generate devise:install`
-- `rails generate pundit:install`
-- `rails generate friendly_id`
-- `rails generate paper_trail:install`
-- `rails active_storage:install`
-- `rails action_text:install`
+- `bundle install`
+- `rails generate devise:install && rails generate pundit:install`
+- `rails generate friendly_id && rails generate paper_trail:install`
+- `rails active_storage:install && rails action_text:install`
 - `rails generate devise User name:string phone:string role:integer active:boolean`
+- `rails generate migration CreateDoctorProfiles ...`
+- `rails generate migration CreatePatientProfiles ...`
 - `rails db:create db:migrate db:seed`
 
 ## Checklist
 
 - [x] Phase 0 - Repo/bootstrap/setup docs
-- [ ] Phase 1 - Auth, users, roles, dashboard redirects
-- [ ] Phase 2 - Base layout, navigation, authorization policies
-- [ ] Phase 3 - Doctor/patient/reception/pharmacy profiles and dashboards
+- [x] Phase 1 - Auth, users, roles, dashboard redirects
+- [x] Phase 2 - Base layout, navigation, authorization policies
+- [x] Phase 3 - Doctor/patient/reception/pharmacy profiles and dashboards
 - [ ] Phase 4 - Appointments workflow
 - [ ] Phase 5 - Patient records
 - [ ] Phase 6 - Prescriptions, medicines, pharmacy workflow
@@ -35,33 +34,53 @@ Phase 1 - Auth, Users, Roles (next up)
 - [ ] Phase 13 - Audit logging and security hardening
 - [ ] Phase 14 - UI polish and manual QA
 
-## Completed In Last Session (Phase 0)
+## Completed In Last Session (Phases 1–3)
 
-- Created Rails 8.0.3 app with PostgreSQL, Bootstrap (cssbundling), Hotwire/Turbo/Stimulus
-- Added all required gems: devise, pundit, pg_search, pagy, friendly_id, image_processing, paper_trail, letter_opener
-- Installed and migrated: Active Storage, Action Text, FriendlyId slugs table, PaperTrail versions table
-- Generated Devise User model with name, phone, role enum (admin/doctor/patient/receptionist/pharmacist/content_manager), active boolean
-- Default registration role set to :patient (role default 2)
-- Updated ApplicationController with Pundit, after_sign_in_path_for redirect, configure_permitted_parameters
-- Created ApplicationHelper#dashboard_path_for for role-based redirects
-- Set up all routes: root, devise, blog_posts, blog_search, and all namespaced dashboards (admin/doctor/patient/reception/pharmacy)
-- Updated application layout with Bootstrap navbar, flash messages, footer
-- Created HomeController and home/index view
-- ApplicationPolicy base class updated with admin-first defaults
-- Configured letter_opener for development mail
-- Configured production SMTP via ENV vars
-- Configured S3-compatible storage config (commented, ready to enable)
-- Created seeds: 6 users (admin, doctor, patient, receptionist, pharmacist, content_manager), all with Password1!
-- All migrations run successfully, seeds loaded successfully
+**Phase 1 — Auth, Users, Roles:**
+- Fixed `after_sign_in_path_for` (moved role switch into controller)
+- Generated and fully restyled all Devise views with Bootstrap 5
+- Added name + phone fields to registration and edit profile forms
+- Created namespaced base controllers (Admin, Doctor, Patient, Reception, Pharmacy)
+  with `layout "dashboard"` and role guards
+- Created placeholder dashboard controllers + views for all 5 roles
+- Created stub `BlogPostsController` and `BlogSearchController`
+
+**Phase 2 — Layout, Navigation, Policies:**
+- Shared dashboard layout with dark sidebar, top navbar, flash messages
+- Role-aware sidebar navigation partial
+- `ApplicationPolicy` with admin-first defaults
+- `DoctorProfilePolicy` and `PatientProfilePolicy` with per-role scopes
+
+**Phase 3 — Profiles:**
+- `DoctorProfile` model: specialization, qualification, bio, consultation_fee,
+  active, has_one_attached :profile_image
+- `PatientProfile` model: patient_number (auto-generated P00001), DOB, gender
+  enum, blood_group, address, emergency contacts, notes
+- `User` has_one associations; `after_create` callback auto-creates PatientProfile
+  when a patient user registers
+- Full admin CRUD for DoctorProfiles and PatientProfiles (index/show/new/edit)
+- Admin Users index + edit controller and view
+- Admin dashboard shows real counts (users, doctors, patients)
+- Doctor dashboard shows profile card (specialization, fee, qualification)
+- Patient dashboard shows patient number and blood group
+- Seeds updated: doctor profile + patient profile (P00001) created
 
 ## Known Issues
 
-- Dashboard controllers (admin/dashboards, doctor/dashboards, etc.) do not exist yet — Phase 1 will create them
-- Blog controllers (blog_posts, blog_search) do not exist yet
-- Devise views not customized yet (using defaults)
-- Bootstrap CSS needs `rails assets:build` or `bin/dev` to compile
+- Admin sidebar links to appointments/invoices/medicines will 404 until Phase 4+
+- Doctor/patient sidebar links will 404 until Phase 4+
+- No image upload UI feedback yet (Active Storage works, form accepts file)
+- No pagination on admin tables yet (Pagy available, add in Phase 14)
 
 ## Next Recommended Task
 
-**Phase 1 — Auth, Users, Roles:**
-Create placeholder dashboard controllers and views for admin, doctor, patient, reception, pharmacy, and content_manager roles. Customize Devise registration view to include name field. Add `authenticate_user!` to base dashboard controllers. Add role-based access guards. Verify login -> role-based redirect works end to end. Run `bin/dev` and test all 6 user logins.
+**Phase 4 — Appointments:**
+Create `Appointment` model with status enum (requested/confirmed/checked_in/
+in_consultation/completed/cancelled/no_show). Wire up:
+- `Patient::AppointmentsController` (request, view, cancel own)
+- `Reception::AppointmentsController` (create, confirm, check-in, no-show, cancel)
+- `Doctor::AppointmentsController` (view own, move to in_consultation/completed)
+- `Admin::AppointmentsController` (manage all)
+- `AppointmentPolicy`
+- Bootstrap table/form views per namespace
+- Status transition buttons (Turbo-driven where easy)

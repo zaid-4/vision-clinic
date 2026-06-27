@@ -1,36 +1,46 @@
-<% content_for :title, "Patient Dashboard" %>
+<% content_for :title, "My Health Portal" %>
 
 <div class="mb-4">
   <h4 class="fw-bold mb-0">My Health Portal</h4>
   <p class="text-muted">Welcome, <%= current_user.name %></p>
 </div>
 
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3">
-    <div class="card border-0 shadow-sm">
-      <div class="card-body">
-        <p class="text-muted small mb-1">Upcoming Appointments</p>
-        <h3 class="fw-bold mb-0">—</h3>
+<% if @profile %>
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Patient Number</p>
+          <h5 class="fw-bold font-monospace mb-0"><%= @profile.patient_number %></h5>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Blood Group</p>
+          <h5 class="fw-bold mb-0"><%= @profile.blood_group.presence || "—" %></h5>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Upcoming Appointments</p>
+          <h5 class="fw-bold mb-0">— <small class="text-muted fw-normal">(Phase 4)</small></h5>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Unpaid Invoices</p>
+          <h5 class="fw-bold mb-0">— <small class="text-muted fw-normal">(Phase 7)</small></h5>
+        </div>
       </div>
     </div>
   </div>
-  <div class="col-sm-6 col-xl-3">
-    <div class="card border-0 shadow-sm">
-      <div class="card-body">
-        <p class="text-muted small mb-1">Active Prescriptions</p>
-        <h3 class="fw-bold mb-0">—</h3>
-      </div>
-    </div>
-  </div>
-  <div class="col-sm-6 col-xl-3">
-    <div class="card border-0 shadow-sm">
-      <div class="card-body">
-        <p class="text-muted small mb-1">Unpaid Invoices</p>
-        <h3 class="fw-bold mb-0">—</h3>
-      </div>
-    </div>
-  </div>
-</div>
+<% end %>
 
 <div class="card border-0 shadow-sm">
   <div class="card-header bg-white fw-semibold border-bottom">Quick Links</div>

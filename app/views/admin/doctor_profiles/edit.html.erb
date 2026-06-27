@@ -1,0 +1,12 @@
+<% content_for :title, "Edit #{@profile.display_name}" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Edit <%= @profile.display_name %></h4>
+  <%= link_to "Back", admin_doctor_profiles_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <%= render "form", profile: @profile %>
+  </div>
+</div>

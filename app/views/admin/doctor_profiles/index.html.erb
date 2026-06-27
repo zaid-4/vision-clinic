@@ -1,0 +1,62 @@
+<% content_for :title, "Doctor Profiles" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Doctor Profiles</h4>
+  <%= link_to "New Doctor Profile", new_admin_doctor_profile_path, class: "btn btn-primary btn-sm" %>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Doctor</th>
+          <th>Specialization</th>
+          <th>Qualification</th>
+          <th>Fee</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @profiles.empty? %>
+          <tr><td colspan="6" class="text-center text-muted py-4">No doctor profiles yet.</td></tr>
+        <% else %>
+          <% @profiles.each do |profile| %>
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <% if profile.profile_image.attached? %>
+                    <%= image_tag profile.profile_image, class: "rounded-circle", style: "width:36px;height:36px;object-fit:cover" %>
+                  <% else %>
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:36px;height:36px;font-size:.85rem">
+                      <%= profile.user.name.first.upcase %>
+                    </div>
+                  <% end %>
+                  <div>
+                    <div class="fw-semibold"><%= profile.display_name %></div>
+                    <div class="text-muted small"><%= profile.user.email %></div>
+                  </div>
+                </div>
+              </td>
+              <td><%= profile.specialization %></td>
+              <td><%= profile.qualification.presence || "—" %></td>
+              <td><%= profile.consultation_fee ? number_to_currency(profile.consultation_fee, unit: "Rs ") : "—" %></td>
+              <td>
+                <% if profile.active? %>
+                  <span class="badge bg-success">Active</span>
+                <% else %>
+                  <span class="badge bg-secondary">Inactive</span>
+                <% end %>
+              </td>
+              <td class="text-end">
+                <%= link_to "View", admin_doctor_profile_path(profile), class: "btn btn-sm btn-outline-secondary me-1" %>
+                <%= link_to "Edit", edit_admin_doctor_profile_path(profile), class: "btn btn-sm btn-outline-primary" %>
+              </td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

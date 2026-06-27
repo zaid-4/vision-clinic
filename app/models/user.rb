@@ -11,10 +11,14 @@ class User < ApplicationRecord
     content_manager: 5
   }
 
+  has_one :doctor_profile, dependent: :destroy
+  has_one :patient_profile, dependent: :destroy
+
   validates :name, presence: true
   validates :role, presence: true
 
   before_validation :set_default_role, on: :create
+  after_create :create_patient_profile_if_patient
 
   scope :active, -> { where(active: true) }
 
@@ -22,5 +26,9 @@ class User < ApplicationRecord
 
   def set_default_role
     self.role ||= :patient
+  end
+
+  def create_patient_profile_if_patient
+    create_patient_profile! if patient?
   end
 end

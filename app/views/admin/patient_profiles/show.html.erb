@@ -1,0 +1,67 @@
+<% content_for :title, @profile.user.name %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0"><%= @profile.user.name %></h4>
+    <span class="badge bg-light text-dark font-monospace"><%= @profile.patient_number %></span>
+  </div>
+  <div>
+    <%= link_to "Edit", edit_admin_patient_profile_path(@profile), class: "btn btn-primary btn-sm me-2" %>
+    <%= link_to "Back", admin_patient_profiles_path, class: "btn btn-outline-secondary btn-sm" %>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold border-bottom">Personal Information</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5 text-muted">Email</dt>
+          <dd class="col-sm-7"><%= @profile.user.email %></dd>
+
+          <dt class="col-sm-5 text-muted">Phone</dt>
+          <dd class="col-sm-7"><%= @profile.user.phone.presence || "—" %></dd>
+
+          <dt class="col-sm-5 text-muted">Gender</dt>
+          <dd class="col-sm-7"><%= @profile.gender&.humanize || "—" %></dd>
+
+          <dt class="col-sm-5 text-muted">Date of Birth</dt>
+          <dd class="col-sm-7">
+            <% if @profile.date_of_birth %>
+              <%= @profile.date_of_birth.strftime("%d %b %Y") %> (<%= @profile.age %> yrs)
+            <% else %>
+              —
+            <% end %>
+          </dd>
+
+          <dt class="col-sm-5 text-muted">Blood Group</dt>
+          <dd class="col-sm-7"><%= @profile.blood_group.presence || "—" %></dd>
+
+          <dt class="col-sm-5 text-muted">Address</dt>
+          <dd class="col-sm-7"><%= @profile.address.presence || "—" %></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold border-bottom">Emergency Contact</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5 text-muted">Name</dt>
+          <dd class="col-sm-7"><%= @profile.emergency_contact_name.presence || "—" %></dd>
+
+          <dt class="col-sm-5 text-muted">Phone</dt>
+          <dd class="col-sm-7"><%= @profile.emergency_contact_phone.presence || "—" %></dd>
+        </dl>
+        <% if @profile.notes.present? %>
+          <hr>
+          <p class="text-muted small mb-1 fw-semibold">Notes</p>
+          <p class="mb-0"><%= @profile.notes %></p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

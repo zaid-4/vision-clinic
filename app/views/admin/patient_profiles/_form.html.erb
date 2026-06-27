@@ -1,0 +1,68 @@
+<%= form_with model: [:admin, profile] do |f| %>
+  <% if profile.errors.any? %>
+    <div class="alert alert-danger">
+      <strong><%= pluralize(profile.errors.count, "error") %>:</strong>
+      <ul class="mb-0 mt-1 ps-3">
+        <% profile.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Patient (User)</label>
+      <%= f.select :user_id,
+            User.where(role: :patient).order(:name).map { |u| [u.name, u.id] },
+            { prompt: "Select a patient user" },
+            class: "form-select" %>
+    </div>
+
+    <div class="col-md-3">
+      <%= f.label :gender, class: "form-label fw-semibold" %>
+      <%= f.select :gender,
+            PatientProfile.genders.keys.map { |g| [g.humanize, g] },
+            { prompt: "Select gender" },
+            class: "form-select" %>
+    </div>
+
+    <div class="col-md-3">
+      <%= f.label :date_of_birth, class: "form-label fw-semibold" %>
+      <%= f.date_field :date_of_birth, class: "form-control" %>
+    </div>
+
+    <div class="col-md-4">
+      <%= f.label :blood_group, class: "form-label fw-semibold" %>
+      <%= f.select :blood_group,
+            [ "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" ],
+            { prompt: "Select blood group" },
+            class: "form-select" %>
+    </div>
+
+    <div class="col-md-8">
+      <%= f.label :address, class: "form-label fw-semibold" %>
+      <%= f.text_area :address, class: "form-control", rows: 2 %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :emergency_contact_name, class: "form-label fw-semibold" %>
+      <%= f.text_field :emergency_contact_name, class: "form-control" %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :emergency_contact_phone, class: "form-label fw-semibold" %>
+      <%= f.telephone_field :emergency_contact_phone, class: "form-control" %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :notes, "Clinical Notes", class: "form-label fw-semibold" %>
+      <%= f.text_area :notes, class: "form-control", rows: 3, placeholder: "Any additional notes..." %>
+    </div>
+  </div>
+
+  <div class="mt-4 d-flex gap-2">
+    <%= f.submit profile.new_record? ? "Create Profile" : "Update Profile", class: "btn btn-primary" %>
+    <%= link_to "Cancel", admin_patient_profiles_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

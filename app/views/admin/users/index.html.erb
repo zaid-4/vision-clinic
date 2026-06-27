@@ -1,0 +1,43 @@
+<% content_for :title, "Users" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Users</h4>
+  <%= link_to "New User", new_admin_user_path, class: "btn btn-primary btn-sm" %>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <tr>
+            <td class="fw-semibold"><%= user.name %></td>
+            <td><%= user.email %></td>
+            <td><span class="badge bg-secondary text-capitalize"><%= user.role.humanize %></span></td>
+            <td><%= user.phone.presence || "—" %></td>
+            <td>
+              <% if user.active? %>
+                <span class="badge bg-success">Active</span>
+              <% else %>
+                <span class="badge bg-danger">Inactive</span>
+              <% end %>
+            </td>
+            <td class="text-end">
+              <%= link_to "Edit", edit_admin_user_path(user), class: "btn btn-sm btn-outline-primary" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

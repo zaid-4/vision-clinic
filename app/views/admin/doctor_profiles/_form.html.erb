@@ -1,0 +1,56 @@
+<%= form_with model: [:admin, profile], class: "needs-validation" do |f| %>
+  <%= render "devise/shared/error_messages", resource: profile if profile.errors.any? %>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Doctor (User)</label>
+      <%= f.select :user_id,
+            User.where(role: :doctor).order(:name).map { |u| [u.name, u.id] },
+            { prompt: "Select a doctor user" },
+            class: "form-select" %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :specialization, class: "form-label fw-semibold" %>
+      <%= f.text_field :specialization, class: "form-control", placeholder: "e.g. Ophthalmology" %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :qualification, class: "form-label fw-semibold" %>
+      <%= f.text_field :qualification, class: "form-control", placeholder: "e.g. MBBS, FCPS" %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :consultation_fee, class: "form-label fw-semibold" %>
+      <div class="input-group">
+        <span class="input-group-text">Rs</span>
+        <%= f.number_field :consultation_fee, class: "form-control", step: "0.01", min: 0 %>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :bio, class: "form-label fw-semibold" %>
+      <%= f.text_area :bio, class: "form-control", rows: 4, placeholder: "Brief professional bio..." %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :profile_image, class: "form-label fw-semibold" %>
+      <%= f.file_field :profile_image, class: "form-control", accept: "image/*" %>
+      <% if profile.profile_image.attached? %>
+        <small class="text-muted">Current image attached. Upload a new one to replace it.</small>
+      <% end %>
+    </div>
+
+    <div class="col-md-6 d-flex align-items-end">
+      <div class="form-check mb-2">
+        <%= f.check_box :active, class: "form-check-input" %>
+        <%= f.label :active, "Active (visible on public site)", class: "form-check-label" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4 d-flex gap-2">
+    <%= f.submit profile.new_record? ? "Create Profile" : "Update Profile", class: "btn btn-primary" %>
+    <%= link_to "Cancel", admin_doctor_profiles_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

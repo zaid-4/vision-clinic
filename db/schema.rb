@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_27_202447) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_27_205158) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -52,6 +52,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_202447) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "doctor_profiles", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "specialization"
+    t.string "qualification"
+    t.text "bio"
+    t.decimal "consultation_fee", precision: 10, scale: 2
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_doctor_profiles_on_active"
+    t.index ["user_id"], name: "index_doctor_profiles_on_user_id"
+  end
+
   create_table "friendly_id_slugs", force: :cascade do |t|
     t.string "slug", null: false
     t.integer "sluggable_id", null: false
@@ -61,6 +74,23 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_202447) do
     t.index ["slug", "sluggable_type", "scope"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type_and_scope", unique: true
     t.index ["slug", "sluggable_type"], name: "index_friendly_id_slugs_on_slug_and_sluggable_type"
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
+  end
+
+  create_table "patient_profiles", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "patient_number"
+    t.date "date_of_birth"
+    t.integer "gender"
+    t.text "address"
+    t.string "emergency_contact_name"
+    t.string "emergency_contact_phone"
+    t.string "blood_group"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["gender"], name: "index_patient_profiles_on_gender"
+    t.index ["patient_number"], name: "index_patient_profiles_on_patient_number", unique: true
+    t.index ["user_id"], name: "index_patient_profiles_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -93,4 +123,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_202447) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "doctor_profiles", "users"
+  add_foreign_key "patient_profiles", "users"
 end
