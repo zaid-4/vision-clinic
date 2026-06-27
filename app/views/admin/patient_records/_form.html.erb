@@ -1,0 +1,61 @@
+<%= form_with model: [@patient_profile, record],
+    url: record.new_record? ? admin_patient_profile_patient_records_path(@patient_profile) : admin_patient_profile_patient_record_path(@patient_profile, record),
+    local: true do |f| %>
+  <% if record.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% record.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Doctor</label>
+      <%= f.select :doctor_profile_id,
+          DoctorProfile.active.map { |d| [d.display_name, d.id] },
+          { include_blank: "Select doctor" },
+          class: "form-select #{record.errors[:doctor_profile_id].any? ? 'is-invalid' : ''}" %>
+      <div class="invalid-feedback"><%= record.errors[:doctor_profile_id].first %></div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Visit Type</label>
+      <%= f.select :visit_type,
+          PatientRecord::VISIT_TYPES.map { |v| [v.humanize, v] },
+          {},
+          class: "form-select" %>
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold">Chief Complaint <span class="text-danger">*</span></label>
+      <%= f.text_field :chief_complaint,
+          class: "form-control #{record.errors[:chief_complaint].any? ? 'is-invalid' : ''}",
+          placeholder: "Patient's main concern" %>
+      <div class="invalid-feedback"><%= record.errors[:chief_complaint].first %></div>
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold">Diagnosis <span class="text-danger">*</span></label>
+      <%= f.text_field :diagnosis,
+          class: "form-control #{record.errors[:diagnosis].any? ? 'is-invalid' : ''}",
+          placeholder: "Clinical diagnosis" %>
+      <div class="invalid-feedback"><%= record.errors[:diagnosis].first %></div>
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold">Examination Notes</label>
+      <%= f.text_area :examination_notes,
+          class: "form-control", rows: 4,
+          placeholder: "Physical examination findings, vitals, eye exam results..." %>
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold">Clinical Notes</label>
+      <%= f.rich_text_area :clinical_notes %>
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <%= f.submit record.new_record? ? "Create Record" : "Update Record",
+          class: "btn btn-primary" %>
+      <%= link_to "Cancel", admin_patient_profile_patient_records_path(@patient_profile),
+          class: "btn btn-outline-secondary" %>
+    </div>
+  </div>
+<% end %>

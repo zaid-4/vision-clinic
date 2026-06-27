@@ -45,6 +45,17 @@
     </div>
   </div>
 
+  <div class="col-12 mt-1">
+    <div class="d-flex gap-2">
+      <%= link_to "Medical Records (#{@profile.patient_records.count})",
+          admin_patient_profile_patient_records_path(@profile),
+          class: "btn btn-outline-primary btn-sm" %>
+      <%= link_to "Appointments (#{@profile.appointments.count})",
+          admin_appointments_path(patient_profile_id: @profile.id),
+          class: "btn btn-outline-secondary btn-sm" %>
+    </div>
+  </div>
+
   <div class="col-md-6">
     <div class="card border-0 shadow-sm h-100">
       <div class="card-header bg-white fw-semibold border-bottom">Emergency Contact</div>

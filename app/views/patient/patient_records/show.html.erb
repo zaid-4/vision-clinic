@@ -1,0 +1,53 @@
+<% content_for :title, "Medical Record" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Medical Record</h4>
+  <%= link_to "Back to Records", patient_patient_records_path, class: "btn btn-outline-primary btn-sm" %>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <dl class="mb-0">
+          <dt class="text-muted small">Visit Date</dt>
+          <dd><%= @record.created_at.strftime("%B %d, %Y") %></dd>
+          <dt class="text-muted small">Visit Type</dt>
+          <dd><span class="badge bg-light text-dark border"><%= @record.visit_type_label %></span></dd>
+          <dt class="text-muted small">Doctor</dt>
+          <dd><%= @record.doctor_profile.display_name %></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="fw-semibold text-muted text-uppercase small mb-2">Chief Complaint</h6>
+        <p class="mb-0"><%= @record.chief_complaint %></p>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <h6 class="fw-semibold text-muted text-uppercase small mb-2">Diagnosis</h6>
+        <p class="mb-0"><%= @record.diagnosis %></p>
+      </div>
+    </div>
+    <% if @record.examination_notes.present? %>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+          <h6 class="fw-semibold text-muted text-uppercase small mb-2">Examination Notes</h6>
+          <p class="mb-0" style="white-space: pre-wrap"><%= @record.examination_notes %></p>
+        </div>
+      </div>
+    <% end %>
+    <% if @record.clinical_notes.present? %>
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h6 class="fw-semibold text-muted text-uppercase small mb-2">Clinical Notes</h6>
+          <div class="trix-content"><%= @record.clinical_notes %></div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

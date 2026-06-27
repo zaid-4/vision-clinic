@@ -1,7 +1,8 @@
 class PatientProfile < ApplicationRecord
   belongs_to :user
 
-  has_many :appointments, dependent: :destroy
+  has_many :appointments,    dependent: :destroy
+  has_many :patient_records, dependent: :destroy
 
   enum :gender, { male: 0, female: 1, other: 2, prefer_not_to_say: 3 }
 

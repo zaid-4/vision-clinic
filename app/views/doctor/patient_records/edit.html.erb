@@ -1,0 +1,12 @@
+<% content_for :title, "Edit Patient Record" %>
+
+<div class="mb-4">
+  <h4 class="fw-bold mb-0">Edit Patient Record</h4>
+  <p class="text-muted"><%= @patient_profile.name %> · <%= @patient_profile.patient_number %></p>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <%= render "form", record: @record %>
+  </div>
+</div>

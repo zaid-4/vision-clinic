@@ -1,0 +1,41 @@
+<% content_for :title, "My Medical Records" %>
+
+<div class="mb-4">
+  <h4 class="fw-bold mb-0">My Medical Records</h4>
+  <p class="text-muted">Your visit history and diagnoses</p>
+</div>
+
+<% if @records.empty? %>
+  <div class="card border-0 shadow-sm text-center py-5">
+    <p class="text-muted mb-0">No records yet. Records are created by your doctor after each visit.</p>
+  </div>
+<% else %>
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Doctor</th>
+            <th>Chief Complaint</th>
+            <th>Diagnosis</th>
+            <th>Visit Type</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @records.each do |record| %>
+            <tr>
+              <td class="text-muted small"><%= record.created_at.strftime("%b %d, %Y") %></td>
+              <td><%= record.doctor_profile.display_name %></td>
+              <td><%= record.chief_complaint %></td>
+              <td><%= record.diagnosis %></td>
+              <td><span class="badge bg-light text-dark border"><%= record.visit_type_label %></span></td>
+              <td><%= link_to "View", patient_patient_record_path(record), class: "btn btn-sm btn-outline-primary" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>

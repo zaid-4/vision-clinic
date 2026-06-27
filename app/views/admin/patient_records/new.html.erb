@@ -1,0 +1,15 @@
+<% content_for :title, "New Patient Record" %>
+
+<div class="mb-4">
+  <h4 class="fw-bold mb-0">New Patient Record</h4>
+  <p class="text-muted">
+    <%= link_to @patient_profile.name, admin_patient_profile_path(@patient_profile) %> ·
+    <%= @patient_profile.patient_number %>
+  </p>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <%= render "form", record: @record %>
+  </div>
+</div>

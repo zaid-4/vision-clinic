@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_27_210740) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_27_212458) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -114,6 +114,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_210740) do
     t.index ["user_id"], name: "index_patient_profiles_on_user_id"
   end
 
+  create_table "patient_records", force: :cascade do |t|
+    t.bigint "patient_profile_id", null: false
+    t.bigint "doctor_profile_id", null: false
+    t.bigint "appointment_id"
+    t.string "chief_complaint", null: false
+    t.string "diagnosis", null: false
+    t.text "examination_notes"
+    t.string "visit_type", default: "consultation"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_id"], name: "index_patient_records_on_appointment_id"
+    t.index ["doctor_profile_id"], name: "index_patient_records_on_doctor_profile_id"
+    t.index ["patient_profile_id"], name: "index_patient_records_on_patient_profile_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -148,4 +163,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_210740) do
   add_foreign_key "appointments", "patient_profiles"
   add_foreign_key "doctor_profiles", "users"
   add_foreign_key "patient_profiles", "users"
+  add_foreign_key "patient_records", "appointments"
+  add_foreign_key "patient_records", "doctor_profiles"
+  add_foreign_key "patient_records", "patient_profiles"
 end

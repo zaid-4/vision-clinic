@@ -23,7 +23,9 @@ Rails.application.routes.draw do
         patch :no_show
       end
     end
-    resources :patient_records
+    resources :patient_profiles do
+      resources :patient_records
+    end
     resources :prescriptions
     resources :medicines
     resources :invoices
@@ -45,7 +47,9 @@ Rails.application.routes.draw do
       end
     end
     resources :patients, only: [ :index, :show ]
-    resources :patient_records
+    resources :patient_profiles, only: [] do
+      resources :patient_records
+    end
     resources :prescriptions
     resources :blog_posts
   end

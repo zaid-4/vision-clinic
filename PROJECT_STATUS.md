@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 5 - Patient records (next up)
+Phase 6 - Prescriptions, medicines, pharmacy workflow (next up)
 
 ## Setup Commands Used
 
@@ -23,7 +23,7 @@ Phase 5 - Patient records (next up)
 - [x] Phase 2 - Base layout, navigation, authorization policies
 - [x] Phase 3 - Doctor/patient/reception/pharmacy profiles and dashboards
 - [x] Phase 4 - Appointments workflow
-- [ ] Phase 5 - Patient records
+- [x] Phase 5 - Patient records
 - [ ] Phase 6 - Prescriptions, medicines, pharmacy workflow
 - [ ] Phase 7 - Offline invoices and payments
 - [ ] Phase 8 - Blogs, categories, tags, publishing workflow
@@ -88,13 +88,28 @@ Phase 5 - Patient records (next up)
 - Doctor dashboard now shows real `@today_count`
 - Seeds include 1 sample confirmed appointment (tomorrow 10am)
 
-## Next Recommended Task
+## Completed In Phase 5 (Patient Records)
 
 **Phase 5 — Patient Records:**
-Add the medical history and clinical notes layer on top of existing PatientProfile:
-- `PatientRecord` model (linked to patient_profile, doctor_profile, appointment)
-  with chief_complaint, diagnosis, examination_notes, action_text :clinical_notes
-- Admin and doctor views to create/view records per patient
-- Patient read-only view of their own records
-- `PatientRecordPolicy` (patient read-own, doctor write, admin all)
-- Link from appointment show → create/view record
+- `PatientRecord` model: chief_complaint, diagnosis, examination_notes,
+  visit_type enum, `has_rich_text :clinical_notes` (Action Text)
+- Belongs to patient_profile, doctor_profile, optional appointment
+- `PatientRecordPolicy` — patient read-own, doctor write-own, admin all
+- `Admin::PatientRecordsController` — full CRUD nested under patient_profiles
+- `Doctor::PatientRecordsController` — create/edit/view own records
+- `Patient::PatientRecordsController` — read-only index and show
+- All views with Bootstrap cards and rich text display
+- Doctor appointment show now has "View Records" + "Add Record" quick links
+- Admin patient profile show now has "Medical Records (N)" badge link
+
+## Next Recommended Task
+
+**Phase 6 — Prescriptions, Medicines, Pharmacy:**
+- `Medicine` model (name, generic_name, unit, category, stock_quantity)
+- `Prescription` model (linked to patient_profile, doctor_profile, appointment)
+  with `has_many :prescription_items`
+- `PrescriptionItem` model (medicine, dosage, frequency, duration, instructions)
+- Doctor creates prescriptions from appointment/patient record
+- Pharmacy marks prescriptions dispensed
+- Admin manages medicine catalogue
+- `PrescriptionPolicy`, `MedicinePolicy`
