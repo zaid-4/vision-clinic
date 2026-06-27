@@ -1,0 +1,46 @@
+<% if current_user.admin? || current_user.content_manager? %>
+  <div class="sidebar-section">Admin</div>
+  <%= link_to "Dashboard", admin_dashboard_path, class: "nav-link #{controller_path == 'admin/dashboards' ? 'active' : ''}" %>
+  <% if current_user.admin? %>
+    <%= link_to "Users", admin_users_path, class: "nav-link" %>
+    <%= link_to "Appointments", admin_appointments_path, class: "nav-link" %>
+    <%= link_to "Invoices", admin_invoices_path, class: "nav-link" %>
+    <%= link_to "Medicines", admin_medicines_path, class: "nav-link" %>
+  <% end %>
+  <div class="sidebar-section">Content</div>
+  <%= link_to "Blog Posts", admin_blog_posts_path, class: "nav-link" %>
+  <%= link_to "Categories", admin_blog_categories_path, class: "nav-link" %>
+  <%= link_to "Pages", admin_pages_path, class: "nav-link" %>
+  <%= link_to "Site Settings", admin_site_settings_path, class: "nav-link" %>
+
+<% elsif current_user.doctor? %>
+  <div class="sidebar-section">Doctor</div>
+  <%= link_to "Dashboard", doctor_dashboard_path, class: "nav-link #{controller_path == 'doctor/dashboards' ? 'active' : ''}" %>
+  <%= link_to "My Appointments", doctor_appointments_path, class: "nav-link" %>
+  <%= link_to "My Patients", doctor_patients_path, class: "nav-link" %>
+  <%= link_to "Prescriptions", doctor_prescriptions_path, class: "nav-link" %>
+  <%= link_to "My Blog Posts", doctor_blog_posts_path, class: "nav-link" %>
+
+<% elsif current_user.patient? %>
+  <div class="sidebar-section">Patient</div>
+  <%= link_to "Dashboard", patient_dashboard_path, class: "nav-link #{controller_path == 'patient/dashboards' ? 'active' : ''}" %>
+  <%= link_to "My Appointments", patient_appointments_path, class: "nav-link" %>
+  <%= link_to "My Records", patient_patient_records_path, class: "nav-link" %>
+  <%= link_to "Prescriptions", patient_prescriptions_path, class: "nav-link" %>
+  <%= link_to "Invoices & Payments", patient_invoices_path, class: "nav-link" %>
+
+<% elsif current_user.receptionist? %>
+  <div class="sidebar-section">Reception</div>
+  <%= link_to "Dashboard", reception_dashboard_path, class: "nav-link #{controller_path == 'reception/dashboards' ? 'active' : ''}" %>
+  <%= link_to "Appointments", reception_appointments_path, class: "nav-link" %>
+  <%= link_to "Patients", reception_patients_path, class: "nav-link" %>
+  <%= link_to "Invoices", reception_invoices_path, class: "nav-link" %>
+  <%= link_to "Payments", reception_payments_path, class: "nav-link" %>
+
+<% elsif current_user.pharmacist? %>
+  <div class="sidebar-section">Pharmacy</div>
+  <%= link_to "Dashboard", pharmacy_dashboard_path, class: "nav-link #{controller_path == 'pharmacy/dashboards' ? 'active' : ''}" %>
+  <%= link_to "Prescriptions", pharmacy_prescriptions_path, class: "nav-link" %>
+  <%= link_to "Orders", pharmacy_orders_path, class: "nav-link" %>
+  <%= link_to "Medicines", pharmacy_medicines_path, class: "nav-link" %>
+<% end %>

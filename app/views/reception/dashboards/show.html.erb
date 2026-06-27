@@ -1,0 +1,46 @@
+<% content_for :title, "Reception Dashboard" %>
+
+<div class="mb-4">
+  <h4 class="fw-bold mb-0">Reception Dashboard</h4>
+  <p class="text-muted">Welcome, <%= current_user.name %></p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <p class="text-muted small mb-1">Appointments Today</p>
+        <h3 class="fw-bold mb-0">—</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <p class="text-muted small mb-1">Checked In</p>
+        <h3 class="fw-bold mb-0">—</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <p class="text-muted small mb-1">Unpaid Invoices</p>
+        <h3 class="fw-bold mb-0">—</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold border-bottom">Quick Actions</div>
+  <div class="card-body">
+    <div class="list-group list-group-flush">
+      <%= link_to "New Appointment", new_reception_appointment_path, class: "list-group-item list-group-item-action" %>
+      <%= link_to "All Appointments", reception_appointments_path, class: "list-group-item list-group-item-action" %>
+      <%= link_to "Patients", reception_patients_path, class: "list-group-item list-group-item-action" %>
+      <%= link_to "Invoices", reception_invoices_path, class: "list-group-item list-group-item-action" %>
+      <%= link_to "Payments", reception_payments_path, class: "list-group-item list-group-item-action" %>
+    </div>
+  </div>
+</div>
