@@ -97,6 +97,25 @@ Appointment.find_or_create_by!(
 end
 puts "  appointment created"
 
+puts "Seeding medicines..."
+
+[
+  { name: "Maxitrol",        generic_name: "Neomycin/Polymyxin B/Dexamethasone", unit: "drops",   category: "eye_drop",    stock_quantity: 50 },
+  { name: "Timolol",         generic_name: "Timolol Maleate 0.5%",               unit: "drops",   category: "eye_drop",    stock_quantity: 40 },
+  { name: "Latanoprost",     generic_name: "Latanoprost 0.005%",                  unit: "drops",   category: "eye_drop",    stock_quantity: 30 },
+  { name: "Ciprofloxacin",   generic_name: "Ciprofloxacin HCl",                  unit: "tablet",  category: "antibiotic",  stock_quantity: 200 },
+  { name: "Ibuprofen",       generic_name: "Ibuprofen 400mg",                    unit: "tablet",  category: "analgesic",   stock_quantity: 300 },
+  { name: "Chloramphenicol", generic_name: "Chloramphenicol 1%",                 unit: "drops",   category: "eye_drop",    stock_quantity: 25 },
+  { name: "Vitamin A",       generic_name: "Retinol 10000 IU",                   unit: "capsule", category: "vitamin",     stock_quantity: 100 },
+  { name: "Prednisolone",    generic_name: "Prednisolone Acetate 1%",            unit: "drops",   category: "steroid",     stock_quantity: 20 },
+].each do |attrs|
+  Medicine.find_or_create_by!(name: attrs[:name]) do |m|
+    m.assign_attributes(attrs)
+    m.active = true
+  end
+end
+puts "  #{Medicine.count} medicines seeded"
+
 puts ""
 puts "Seeding complete!"
 puts ""

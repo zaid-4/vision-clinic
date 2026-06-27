@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 6 - Prescriptions, medicines, pharmacy workflow (next up)
+Phase 7 - Offline invoices and payments (next up)
 
 ## Setup Commands Used
 
@@ -24,7 +24,7 @@ Phase 6 - Prescriptions, medicines, pharmacy workflow (next up)
 - [x] Phase 3 - Doctor/patient/reception/pharmacy profiles and dashboards
 - [x] Phase 4 - Appointments workflow
 - [x] Phase 5 - Patient records
-- [ ] Phase 6 - Prescriptions, medicines, pharmacy workflow
+- [x] Phase 6 - Prescriptions, medicines, pharmacy workflow
 - [ ] Phase 7 - Offline invoices and payments
 - [ ] Phase 8 - Blogs, categories, tags, publishing workflow
 - [ ] Phase 9 - Blog search with pg_search
@@ -102,14 +102,35 @@ Phase 6 - Prescriptions, medicines, pharmacy workflow (next up)
 - Doctor appointment show now has "View Records" + "Add Record" quick links
 - Admin patient profile show now has "Medical Records (N)" badge link
 
-## Next Recommended Task
+## Completed In Phase 6 (Prescriptions & Pharmacy)
 
 **Phase 6 — Prescriptions, Medicines, Pharmacy:**
-- `Medicine` model (name, generic_name, unit, category, stock_quantity)
-- `Prescription` model (linked to patient_profile, doctor_profile, appointment)
-  with `has_many :prescription_items`
-- `PrescriptionItem` model (medicine, dosage, frequency, duration, instructions)
-- Doctor creates prescriptions from appointment/patient record
-- Pharmacy marks prescriptions dispensed
-- Admin manages medicine catalogue
-- `PrescriptionPolicy`, `MedicinePolicy`
+- `Medicine` model: name, generic_name, unit, category, stock_quantity,
+  low_stock? helper, UNITS + CATEGORIES constants
+- `Prescription` model: 3-status enum (pending/dispensed/cancelled),
+  `accepts_nested_attributes_for :prescription_items`, dispensed_by tracking
+- `PrescriptionItem` model: medicine + dosage, frequency, duration, qty
+- `MedicinePolicy` — admin CRUD, doctor/pharmacist read
+- `PrescriptionPolicy` — patient read-own, doctor write-own, pharmacist dispense, admin all
+- `Admin::MedicinesController` — full CRUD
+- `Admin::PrescriptionsController` — index/show/destroy
+- `Doctor::PrescriptionsController` — full CRUD with nested items form
+- `Patient::PrescriptionsController` — read-only
+- `Pharmacy::PrescriptionsController` — tabbed queue, patch :dispense
+- `Pharmacy::MedicinesController` — read-only catalogue
+- Shared `_prescription_detail` partial used across all 3 namespaces
+- Pharmacy dashboard shows live pending/medicine/low-stock counts
+- Doctor appointment show has "Write Prescription" quick link
+- Seeds: 8 eye-clinic relevant medicines
+
+## Next Recommended Task
+
+**Phase 7 — Offline Invoices & Payments:**
+- `Invoice` model (linked to patient_profile, appointment, optional prescription)
+  with line items, subtotal, discount, total, status enum (draft/issued/paid/cancelled)
+- `InvoiceItem` model (description, quantity, unit_price, total)
+- `Payment` model (invoice, amount, method enum — cash/card/bank_transfer, recorded_by)
+- Reception creates invoices; admin views all
+- Patient views own invoices/payments
+- Auto-compute totals before save
+- `InvoicePolicy`, `PaymentPolicy`

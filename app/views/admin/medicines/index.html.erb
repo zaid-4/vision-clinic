@@ -1,0 +1,52 @@
+<% content_for :title, "Medicines" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Medicines</h4>
+  <%= link_to "Add Medicine", new_admin_medicine_path, class: "btn btn-primary btn-sm" %>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Generic Name</th>
+          <th>Category</th>
+          <th>Unit</th>
+          <th>Stock</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @medicines.each do |med| %>
+          <tr>
+            <td class="fw-semibold"><%= med.name %></td>
+            <td class="text-muted"><%= med.generic_name.presence || "—" %></td>
+            <td><%= med.category&.humanize || "—" %></td>
+            <td><%= med.unit %></td>
+            <td>
+              <span class="badge <%= med.low_stock? ? 'bg-danger' : 'bg-success' %>">
+                <%= med.stock_quantity %>
+              </span>
+            </td>
+            <td>
+              <% if med.active? %>
+                <span class="badge bg-success">Active</span>
+              <% else %>
+                <span class="badge bg-secondary">Inactive</span>
+              <% end %>
+            </td>
+            <td class="text-end">
+              <%= link_to "Edit", edit_admin_medicine_path(med), class: "btn btn-sm btn-outline-secondary" %>
+              <%= button_to "Delete", admin_medicine_path(med), method: :delete,
+                  class: "btn btn-sm btn-outline-danger",
+                  form: { data: { turbo_confirm: "Delete #{med.name}?" } } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

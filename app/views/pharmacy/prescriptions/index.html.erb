@@ -1,0 +1,54 @@
+<% content_for :title, "Prescription Queue" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Prescription Queue</h4>
+  <div>
+    <%= link_to "Pending", pharmacy_prescriptions_path, class: "btn btn-sm #{@tab == 'pending' || @tab.nil? ? 'btn-warning' : 'btn-outline-warning'}" %>
+    <%= link_to "Dispensed", pharmacy_prescriptions_path(tab: :dispensed), class: "btn btn-sm #{@tab == 'dispensed' ? 'btn-success' : 'btn-outline-success'}" %>
+    <%= link_to "All", pharmacy_prescriptions_path(tab: :all), class: "btn btn-sm #{@tab == 'all' ? 'btn-secondary' : 'btn-outline-secondary'}" %>
+  </div>
+</div>
+
+<% if @prescriptions.empty? %>
+  <div class="card border-0 shadow-sm text-center py-5">
+    <p class="text-muted mb-0">No prescriptions in this queue.</p>
+  </div>
+<% else %>
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Time</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Items</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @prescriptions.each do |rx| %>
+            <tr>
+              <td class="text-muted small"><%= rx.id %></td>
+              <td class="text-muted small"><%= rx.created_at.strftime("%I:%M %p") %><br><small><%= rx.created_at.strftime("%b %d") %></small></td>
+              <td><%= rx.patient_profile.name %></td>
+              <td><%= rx.doctor_profile.display_name %></td>
+              <td><%= rx.prescription_items.count %></td>
+              <td><span class="badge bg-<%= rx.status_color %>"><%= rx.status.humanize %></span></td>
+              <td class="text-end">
+                <%= link_to "View", pharmacy_prescription_path(rx), class: "btn btn-sm btn-outline-primary" %>
+                <% if rx.pending? %>
+                  <%= button_to "Dispense", dispense_pharmacy_prescription_path(rx),
+                      method: :patch, class: "btn btn-sm btn-success",
+                      form: { data: { turbo_confirm: "Mark as dispensed?" } } %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,38 @@
+<% content_for :title, "Medicines" %>
+
+<div class="mb-4">
+  <h4 class="fw-bold mb-0">Medicine Catalogue</h4>
+  <p class="text-muted">View available medicines and stock levels</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Generic Name</th>
+          <th>Category</th>
+          <th>Unit</th>
+          <th>Stock</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @medicines.each do |med| %>
+          <tr>
+            <td class="fw-semibold"><%= med.name %></td>
+            <td class="text-muted"><%= med.generic_name.presence || "—" %></td>
+            <td><%= med.category&.humanize || "—" %></td>
+            <td><%= med.unit %></td>
+            <td>
+              <span class="badge <%= med.low_stock? ? 'bg-danger' : 'bg-success' %>">
+                <%= med.stock_quantity %>
+              </span>
+              <% if med.low_stock? %><small class="text-danger ms-1">Low</small><% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,11 @@
+<% content_for :title, "Prescription ##{@prescription.id}" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">Prescription #<%= @prescription.id %></h4>
+    <span class="badge bg-<%= @prescription.status_color %>"><%= @prescription.status.humanize %></span>
+  </div>
+  <%= link_to "Back", patient_prescriptions_path, class: "btn btn-outline-primary btn-sm" %>
+</div>
+
+<%= render "shared/prescription_detail", prescription: @prescription %>

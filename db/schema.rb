@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_27_212458) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_27_213833) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -97,6 +97,18 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_212458) do
     t.index ["sluggable_type", "sluggable_id"], name: "index_friendly_id_slugs_on_sluggable_type_and_sluggable_id"
   end
 
+  create_table "medicines", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "generic_name"
+    t.string "unit", default: "tablet"
+    t.string "category"
+    t.integer "stock_quantity", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_medicines_on_name"
+  end
+
   create_table "patient_profiles", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "patient_number"
@@ -127,6 +139,36 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_212458) do
     t.index ["appointment_id"], name: "index_patient_records_on_appointment_id"
     t.index ["doctor_profile_id"], name: "index_patient_records_on_doctor_profile_id"
     t.index ["patient_profile_id"], name: "index_patient_records_on_patient_profile_id"
+  end
+
+  create_table "prescription_items", force: :cascade do |t|
+    t.bigint "prescription_id", null: false
+    t.bigint "medicine_id", null: false
+    t.string "dosage"
+    t.string "frequency"
+    t.string "duration"
+    t.text "instructions"
+    t.integer "quantity", default: 1
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["medicine_id"], name: "index_prescription_items_on_medicine_id"
+    t.index ["prescription_id"], name: "index_prescription_items_on_prescription_id"
+  end
+
+  create_table "prescriptions", force: :cascade do |t|
+    t.bigint "patient_profile_id", null: false
+    t.bigint "doctor_profile_id", null: false
+    t.bigint "appointment_id"
+    t.integer "status", default: 0, null: false
+    t.text "notes"
+    t.datetime "dispensed_at"
+    t.bigint "dispensed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_id"], name: "index_prescriptions_on_appointment_id"
+    t.index ["dispensed_by_id"], name: "index_prescriptions_on_dispensed_by_id"
+    t.index ["doctor_profile_id"], name: "index_prescriptions_on_doctor_profile_id"
+    t.index ["patient_profile_id"], name: "index_prescriptions_on_patient_profile_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -166,4 +208,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_212458) do
   add_foreign_key "patient_records", "appointments"
   add_foreign_key "patient_records", "doctor_profiles"
   add_foreign_key "patient_records", "patient_profiles"
+  add_foreign_key "prescription_items", "medicines"
+  add_foreign_key "prescription_items", "prescriptions"
+  add_foreign_key "prescriptions", "appointments"
+  add_foreign_key "prescriptions", "doctor_profiles"
+  add_foreign_key "prescriptions", "patient_profiles"
+  add_foreign_key "prescriptions", "users", column: "dispensed_by_id"
 end

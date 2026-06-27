@@ -1,0 +1,38 @@
+<% content_for :title, @medicine.name %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><%= @medicine.name %></h4>
+  <div class="d-flex gap-2">
+    <%= link_to "Edit", edit_admin_medicine_path(@medicine), class: "btn btn-outline-secondary btn-sm" %>
+    <%= link_to "Back", admin_medicines_path, class: "btn btn-outline-primary btn-sm" %>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3 text-muted">Name</dt>
+      <dd class="col-sm-9"><%= @medicine.name %></dd>
+      <dt class="col-sm-3 text-muted">Generic Name</dt>
+      <dd class="col-sm-9"><%= @medicine.generic_name.presence || "—" %></dd>
+      <dt class="col-sm-3 text-muted">Category</dt>
+      <dd class="col-sm-9"><%= @medicine.category&.humanize || "—" %></dd>
+      <dt class="col-sm-3 text-muted">Unit</dt>
+      <dd class="col-sm-9"><%= @medicine.unit %></dd>
+      <dt class="col-sm-3 text-muted">Stock</dt>
+      <dd class="col-sm-9">
+        <span class="badge <%= @medicine.low_stock? ? 'bg-danger' : 'bg-success' %>">
+          <%= @medicine.stock_quantity %> <%= @medicine.unit.pluralize(@medicine.stock_quantity) %>
+        </span>
+        <% if @medicine.low_stock? %>
+          <small class="text-danger ms-2">Low stock</small>
+        <% end %>
+      </dd>
+      <dt class="col-sm-3 text-muted">Status</dt>
+      <dd class="col-sm-9">
+        <%= @medicine.active? ? content_tag(:span, "Active", class: "badge bg-success") :
+                                content_tag(:span, "Inactive", class: "badge bg-secondary") %>
+      </dd>
+    </dl>
+  </div>
+</div>

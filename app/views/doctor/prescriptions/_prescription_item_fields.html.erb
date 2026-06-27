@@ -1,0 +1,38 @@
+<div class="prescription-item border-bottom p-3">
+  <%= f.hidden_field :_destroy %>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Medicine</label>
+      <%= f.select :medicine_id,
+          medicines.map { |m| [m.display_name, m.id] },
+          { include_blank: "Select medicine" },
+          class: "form-select form-select-sm" %>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Dosage</label>
+      <%= f.text_field :dosage, class: "form-control form-control-sm", placeholder: "e.g. 500mg" %>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Frequency</label>
+      <%= f.select :frequency,
+          PrescriptionItem::FREQUENCIES,
+          { include_blank: "Select" },
+          class: "form-select form-select-sm" %>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Duration</label>
+      <%= f.text_field :duration, class: "form-control form-control-sm", placeholder: "e.g. 7 days" %>
+    </div>
+    <div class="col-md-1">
+      <label class="form-label small fw-semibold">Qty</label>
+      <%= f.number_field :quantity, class: "form-control form-control-sm", min: 1 %>
+    </div>
+    <div class="col-md-1">
+      <label class="form-label small fw-semibold">Instructions</label>
+      <%= f.text_field :instructions, class: "form-control form-control-sm", placeholder: "After meals..." %>
+    </div>
+    <div class="col-auto">
+      <button type="button" class="btn btn-sm btn-outline-danger remove-item-btn">✕</button>
+    </div>
+  </div>
+</div>

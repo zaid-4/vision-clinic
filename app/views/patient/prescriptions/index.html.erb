@@ -1,0 +1,39 @@
+<% content_for :title, "My Prescriptions" %>
+
+<div class="mb-4">
+  <h4 class="fw-bold mb-0">My Prescriptions</h4>
+  <p class="text-muted">Medicines prescribed by your doctor</p>
+</div>
+
+<% if @prescriptions.empty? %>
+  <div class="card border-0 shadow-sm text-center py-5">
+    <p class="text-muted mb-0">No prescriptions yet.</p>
+  </div>
+<% else %>
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Doctor</th>
+            <th>Medicines</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @prescriptions.each do |rx| %>
+            <tr>
+              <td class="text-muted small"><%= rx.created_at.strftime("%b %d, %Y") %></td>
+              <td><%= rx.doctor_profile.display_name %></td>
+              <td><%= rx.prescription_items.count %></td>
+              <td><span class="badge bg-<%= rx.status_color %>"><%= rx.status.humanize %></span></td>
+              <td><%= link_to "View", patient_prescription_path(rx), class: "btn btn-sm btn-outline-primary" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>

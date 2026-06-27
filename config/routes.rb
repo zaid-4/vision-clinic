@@ -85,7 +85,10 @@ Rails.application.routes.draw do
   namespace :pharmacy do
     resource :dashboard, only: [ :show ]
     resources :medicines
-    resources :orders, controller: "pharmacy_orders"
-    resources :prescriptions, only: [ :index, :show ]
+    resources :prescriptions, only: [ :index, :show ] do
+      member do
+        patch :dispense
+      end
+    end
   end
 end

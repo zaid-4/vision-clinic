@@ -1,0 +1,120 @@
+<%= form_with model: [:doctor, prescription], local: true do |f| %>
+  <% if prescription.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% prescription.errors.full_messages.each do |m| %><li><%= m %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Patient <span class="text-danger">*</span></label>
+      <%= f.select :patient_profile_id,
+          PatientProfile.joins(:user).order("users.name").map { |p| ["#{p.name} (#{p.patient_number})", p.id] },
+          { include_blank: "Select patient" },
+          class: "form-select #{prescription.errors[:patient_profile_id].any? ? 'is-invalid' : ''}" %>
+      <div class="invalid-feedback"><%= prescription.errors[:patient_profile_id].first %></div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Notes</label>
+      <%= f.text_area :notes, class: "form-control", rows: 2, placeholder: "General prescription notes..." %>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold border-bottom d-flex justify-content-between align-items-center">
+      <span>Medicines</span>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="add-medicine-btn">
+        + Add Medicine
+      </button>
+    </div>
+    <div id="prescription-items">
+      <%= f.fields_for :prescription_items do |item_f| %>
+        <%= render "prescription_item_fields", f: item_f, medicines: @medicines %>
+      <% end %>
+    </div>
+  </div>
+
+  <template id="medicine-item-template">
+    <div class="prescription-item border-bottom p-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Medicine</label>
+          <select name="prescription[prescription_items_attributes][REPLACE_INDEX][medicine_id]" class="form-select form-select-sm">
+            <option value="">Select medicine</option>
+            <% @medicines.each do |m| %>
+              <option value="<%= m.id %>"><%= m.display_name %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Dosage</label>
+          <input type="text" name="prescription[prescription_items_attributes][REPLACE_INDEX][dosage]"
+                 class="form-control form-control-sm" placeholder="e.g. 500mg">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Frequency</label>
+          <select name="prescription[prescription_items_attributes][REPLACE_INDEX][frequency]" class="form-select form-select-sm">
+            <option value="">Select</option>
+            <% PrescriptionItem::FREQUENCIES.each do |f_opt| %>
+              <option value="<%= f_opt %>"><%= f_opt %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Duration</label>
+          <input type="text" name="prescription[prescription_items_attributes][REPLACE_INDEX][duration]"
+                 class="form-control form-control-sm" placeholder="e.g. 7 days">
+        </div>
+        <div class="col-md-1">
+          <label class="form-label small fw-semibold">Qty</label>
+          <input type="number" name="prescription[prescription_items_attributes][REPLACE_INDEX][quantity]"
+                 class="form-control form-control-sm" value="1" min="1">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Instructions</label>
+          <input type="text" name="prescription[prescription_items_attributes][REPLACE_INDEX][instructions]"
+                 class="form-control form-control-sm" placeholder="After meals...">
+        </div>
+        <div class="col-auto">
+          <button type="button" class="btn btn-sm btn-outline-danger remove-item-btn">✕</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <div class="d-flex gap-2 mt-3">
+    <%= f.submit prescription.new_record? ? "Create Prescription" : "Update Prescription",
+        class: "btn btn-primary" %>
+    <%= link_to "Cancel", doctor_prescriptions_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
+
+<script>
+  (function () {
+    var itemIndex = <%= prescription.prescription_items.size %>;
+    var template  = document.getElementById('medicine-item-template');
+    var container = document.getElementById('prescription-items');
+
+    document.getElementById('add-medicine-btn').addEventListener('click', function () {
+      var html = template.innerHTML.replace(/REPLACE_INDEX/g, itemIndex++);
+      var div  = document.createElement('div');
+      div.innerHTML = html;
+      container.appendChild(div.firstElementChild);
+    });
+
+    container.addEventListener('click', function (e) {
+      if (e.target.classList.contains('remove-item-btn')) {
+        var row = e.target.closest('.prescription-item');
+        var destroyInput = row.querySelector('input[name*="_destroy"]');
+        if (destroyInput) {
+          destroyInput.value = '1';
+          row.style.display = 'none';
+        } else {
+          row.remove();
+        }
+      }
+    });
+  })();
+</script>

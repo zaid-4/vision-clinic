@@ -3,6 +3,7 @@ class DoctorProfile < ApplicationRecord
 
   has_many :appointments,    dependent: :destroy
   has_many :patient_records, dependent: :nullify
+  has_many :prescriptions,   dependent: :nullify
 
   has_one_attached :profile_image
 

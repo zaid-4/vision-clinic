@@ -1,0 +1,82 @@
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <dl class="mb-0">
+          <dt class="text-muted small">Patient</dt>
+          <dd><%= prescription.patient_profile.name %> <span class="text-muted small">(<%= prescription.patient_profile.patient_number %>)</span></dd>
+
+          <dt class="text-muted small">Doctor</dt>
+          <dd><%= prescription.doctor_profile.display_name %></dd>
+
+          <dt class="text-muted small">Date</dt>
+          <dd><%= prescription.created_at.strftime("%d %b %Y") %></dd>
+
+          <dt class="text-muted small">Status</dt>
+          <dd><span class="badge bg-<%= prescription.status_color %>"><%= prescription.status.humanize %></span></dd>
+
+          <% if prescription.dispensed? %>
+            <dt class="text-muted small">Dispensed At</dt>
+            <dd><%= prescription.dispensed_at.strftime("%d %b %Y %I:%M %p") %></dd>
+            <% if prescription.dispensed_by %>
+              <dt class="text-muted small">Dispensed By</dt>
+              <dd><%= prescription.dispensed_by.name %></dd>
+            <% end %>
+          <% end %>
+
+          <% if prescription.appointment %>
+            <dt class="text-muted small">Appointment</dt>
+            <dd class="small">#<%= prescription.appointment.id %> — <%= prescription.appointment.scheduled_at.strftime("%d %b %Y") %></dd>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold border-bottom">Medicines</div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Medicine</th>
+              <th>Dosage</th>
+              <th>Frequency</th>
+              <th>Duration</th>
+              <th>Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% prescription.prescription_items.each do |item| %>
+              <tr>
+                <td>
+                  <span class="fw-semibold"><%= item.medicine.name %></span>
+                  <% if item.medicine.generic_name.present? %>
+                    <br><small class="text-muted"><%= item.medicine.generic_name %></small>
+                  <% end %>
+                  <% if item.instructions.present? %>
+                    <br><small class="text-muted fst-italic"><%= item.instructions %></small>
+                  <% end %>
+                </td>
+                <td><%= item.dosage.presence || "—" %></td>
+                <td><%= item.frequency.presence || "—" %></td>
+                <td><%= item.duration.presence || "—" %></td>
+                <td><%= item.quantity %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% if prescription.notes.present? %>
+      <div class="card border-0 shadow-sm mt-3">
+        <div class="card-body">
+          <h6 class="fw-semibold text-muted text-uppercase small mb-2">Notes</h6>
+          <p class="mb-0"><%= prescription.notes %></p>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

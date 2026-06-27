@@ -6,27 +6,30 @@
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3">
+  <div class="col-sm-6 col-xl-4">
     <div class="card border-0 shadow-sm">
-      <div class="card-body">
-        <p class="text-muted small mb-1">Pending Orders</p>
-        <h3 class="fw-bold mb-0">—</h3>
+      <div class="card-body text-center">
+        <p class="text-muted small mb-1">Pending Prescriptions</p>
+        <h3 class="fw-bold mb-0 text-warning"><%= @pending_count %></h3>
+        <%= link_to "View Queue", pharmacy_prescriptions_path, class: "small text-decoration-none" %>
       </div>
     </div>
   </div>
-  <div class="col-sm-6 col-xl-3">
+  <div class="col-sm-6 col-xl-4">
     <div class="card border-0 shadow-sm">
-      <div class="card-body">
-        <p class="text-muted small mb-1">Prescriptions Queued</p>
-        <h3 class="fw-bold mb-0">—</h3>
+      <div class="card-body text-center">
+        <p class="text-muted small mb-1">Active Medicines</p>
+        <h3 class="fw-bold mb-0"><%= @medicines_count %></h3>
+        <%= link_to "View Catalogue", pharmacy_medicines_path, class: "small text-decoration-none" %>
       </div>
     </div>
   </div>
-  <div class="col-sm-6 col-xl-3">
+  <div class="col-sm-6 col-xl-4">
     <div class="card border-0 shadow-sm">
-      <div class="card-body">
-        <p class="text-muted small mb-1">Medicines in Catalog</p>
-        <h3 class="fw-bold mb-0">—</h3>
+      <div class="card-body text-center">
+        <p class="text-muted small mb-1">Low Stock Items</p>
+        <h3 class="fw-bold mb-0 <%= @low_stock_count > 0 ? 'text-danger' : '' %>"><%= @low_stock_count %></h3>
+        <small class="text-muted">Below 10 units</small>
       </div>
     </div>
   </div>
@@ -37,8 +40,7 @@
   <div class="card-body">
     <div class="list-group list-group-flush">
       <%= link_to "Prescription Queue", pharmacy_prescriptions_path, class: "list-group-item list-group-item-action" %>
-      <%= link_to "Pharmacy Orders", pharmacy_orders_path, class: "list-group-item list-group-item-action" %>
-      <%= link_to "Medicine Catalog", pharmacy_medicines_path, class: "list-group-item list-group-item-action" %>
+      <%= link_to "Medicine Catalogue", pharmacy_medicines_path, class: "list-group-item list-group-item-action" %>
     </div>
   </div>
 </div>
