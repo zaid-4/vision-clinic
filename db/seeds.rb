@@ -79,6 +79,24 @@ PatientProfile.find_or_create_by!(user: patient) do |p|
 end
 puts "  patient profile created (#{patient.patient_profile.patient_number})"
 
+puts "Seeding sample appointment..."
+
+doctor_profile  = DoctorProfile.find_by!(user: doctor)
+patient_profile = PatientProfile.find_by!(user: patient)
+receptionist_user = User.find_by!(email: "reception@visionclinic.com")
+
+Appointment.find_or_create_by!(
+  patient_profile: patient_profile,
+  doctor_profile:  doctor_profile,
+  scheduled_at:    Time.current.tomorrow.change(hour: 10, min: 0)
+) do |a|
+  a.created_by      = receptionist_user
+  a.status          = :confirmed
+  a.duration_minutes = 30
+  a.reason          = "Eye examination and vision test"
+end
+puts "  appointment created"
+
 puts ""
 puts "Seeding complete!"
 puts ""

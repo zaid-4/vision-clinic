@@ -1,6 +1,8 @@
 class DoctorProfile < ApplicationRecord
   belongs_to :user
 
+  has_many :appointments, dependent: :destroy
+
   has_one_attached :profile_image
 
   validates :user_id, presence: true, uniqueness: true

@@ -1,0 +1,68 @@
+<% content_for :title, "Appointment" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Appointment #<%= @appointment.id %></h4>
+    <%= render "shared/appointment_status", appointment: @appointment %>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to "Edit", edit_admin_appointment_path(@appointment), class: "btn btn-sm btn-outline-primary" %>
+    <%= link_to "Back", admin_appointments_path, class: "btn btn-sm btn-outline-secondary" %>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold border-bottom">Details</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5 text-muted">Patient</dt>
+          <dd class="col-sm-7"><%= @appointment.patient_profile.user.name %></dd>
+
+          <dt class="col-sm-5 text-muted">Doctor</dt>
+          <dd class="col-sm-7"><%= @appointment.doctor_profile.display_name %></dd>
+
+          <dt class="col-sm-5 text-muted">Scheduled</dt>
+          <dd class="col-sm-7"><%= @appointment.scheduled_at.strftime("%d %b %Y, %I:%M %p") %></dd>
+
+          <dt class="col-sm-5 text-muted">Duration</dt>
+          <dd class="col-sm-7"><%= @appointment.duration_minutes %> minutes</dd>
+
+          <dt class="col-sm-5 text-muted">Reason</dt>
+          <dd class="col-sm-7"><%= @appointment.reason.presence || "—" %></dd>
+
+          <% if @appointment.checked_in_at %>
+            <dt class="col-sm-5 text-muted">Checked In</dt>
+            <dd class="col-sm-7"><%= @appointment.checked_in_at.strftime("%I:%M %p") %></dd>
+          <% end %>
+
+          <% if @appointment.completed_at %>
+            <dt class="col-sm-5 text-muted">Completed</dt>
+            <dd class="col-sm-7"><%= @appointment.completed_at.strftime("%I:%M %p") %></dd>
+          <% end %>
+
+          <% if @appointment.notes.present? %>
+            <dt class="col-sm-5 text-muted">Notes</dt>
+            <dd class="col-sm-7"><%= @appointment.notes %></dd>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold border-bottom">Actions</div>
+      <div class="card-body">
+        <%= render "shared/appointment_actions",
+              appointment: @appointment,
+              namespace: :admin,
+              policy: policy(@appointment) %>
+        <% if @appointment.completed? || @appointment.cancelled? || @appointment.no_show? %>
+          <p class="text-muted small mt-3 mb-0">No further actions available.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

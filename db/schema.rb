@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_27_205158) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_27_210740) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,6 +50,27 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_205158) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "appointments", force: :cascade do |t|
+    t.bigint "patient_profile_id", null: false
+    t.bigint "doctor_profile_id", null: false
+    t.bigint "created_by_id", null: false
+    t.datetime "scheduled_at", null: false
+    t.integer "duration_minutes", default: 30
+    t.integer "status", default: 0, null: false
+    t.text "reason"
+    t.text "notes"
+    t.datetime "checked_in_at"
+    t.datetime "completed_at"
+    t.datetime "cancelled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_appointments_on_created_by_id"
+    t.index ["doctor_profile_id"], name: "index_appointments_on_doctor_profile_id"
+    t.index ["patient_profile_id"], name: "index_appointments_on_patient_profile_id"
+    t.index ["scheduled_at"], name: "index_appointments_on_scheduled_at"
+    t.index ["status"], name: "index_appointments_on_status"
   end
 
   create_table "doctor_profiles", force: :cascade do |t|
@@ -123,6 +144,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_205158) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "appointments", "doctor_profiles"
+  add_foreign_key "appointments", "patient_profiles"
   add_foreign_key "doctor_profiles", "users"
   add_foreign_key "patient_profiles", "users"
 end

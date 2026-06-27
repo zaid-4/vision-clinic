@@ -31,8 +31,8 @@
           <div class="card border-0 shadow-sm">
             <div class="card-body text-center">
               <p class="text-muted small mb-1">Appointments Today</p>
-              <h3 class="fw-bold mb-0">—</h3>
-              <small class="text-muted">Phase 4</small>
+              <h3 class="fw-bold mb-0"><%= @today_count %></h3>
+              <%= link_to "View all", doctor_appointments_path, class: "small text-decoration-none" %>
             </div>
           </div>
         </div>

@@ -1,0 +1,65 @@
+<% content_for :title, "Appointment" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Appointment #<%= @appointment.id %></h4>
+    <%= render "shared/appointment_status", appointment: @appointment %>
+  </div>
+  <%= link_to "Back", reception_appointments_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold border-bottom">Details</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted">Patient</dt>
+          <dd class="col-sm-8"><%= @appointment.patient_profile.user.name %> <span class="text-muted small">(<%= @appointment.patient_profile.patient_number %>)</span></dd>
+
+          <dt class="col-sm-4 text-muted">Doctor</dt>
+          <dd class="col-sm-8"><%= @appointment.doctor_profile.display_name %></dd>
+
+          <dt class="col-sm-4 text-muted">Scheduled</dt>
+          <dd class="col-sm-8"><%= @appointment.scheduled_at.strftime("%d %b %Y, %I:%M %p") %></dd>
+
+          <dt class="col-sm-4 text-muted">Duration</dt>
+          <dd class="col-sm-8"><%= @appointment.duration_minutes %> min</dd>
+
+          <dt class="col-sm-4 text-muted">Reason</dt>
+          <dd class="col-sm-8"><%= @appointment.reason.presence || "—" %></dd>
+
+          <% if @appointment.checked_in_at %>
+            <dt class="col-sm-4 text-muted">Checked In</dt>
+            <dd class="col-sm-8"><%= @appointment.checked_in_at.strftime("%I:%M %p") %></dd>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold border-bottom">Actions</div>
+      <div class="card-body d-flex flex-column gap-2">
+        <% if @appointment.requested? %>
+          <%= button_to "Confirm Appointment", confirm_reception_appointment_path(@appointment), method: :patch, class: "btn btn-primary" %>
+        <% end %>
+        <% if @appointment.can_check_in? %>
+          <%= button_to "Check Patient In", check_in_reception_appointment_path(@appointment), method: :patch, class: "btn btn-info text-white" %>
+        <% end %>
+        <% if @appointment.confirmed? %>
+          <%= button_to "Mark No-Show", no_show_reception_appointment_path(@appointment), method: :patch, class: "btn btn-dark",
+                data: { turbo_confirm: "Mark as no-show?" } %>
+        <% end %>
+        <% if @appointment.cancellable? %>
+          <%= button_to "Cancel Appointment", cancel_reception_appointment_path(@appointment), method: :patch, class: "btn btn-outline-danger",
+                data: { turbo_confirm: "Cancel this appointment?" } %>
+        <% end %>
+        <% if @appointment.completed? || @appointment.cancelled? || @appointment.no_show? %>
+          <p class="text-muted small mb-0">No further actions available.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

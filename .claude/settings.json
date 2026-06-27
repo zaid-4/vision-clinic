@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rails generate *)",
+      "Bash(rails assets:build)"
+    ]
+  }
+}

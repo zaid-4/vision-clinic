@@ -1,0 +1,52 @@
+<% content_for :title, "Book Appointment" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Book an Appointment</h4>
+  <%= link_to "Back", patient_appointments_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <%= form_with model: [:patient, @appointment] do |f| %>
+      <% if @appointment.errors.any? %>
+        <div class="alert alert-danger">
+          <ul class="mb-0 ps-3">
+            <% @appointment.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Doctor</label>
+          <%= f.select :doctor_profile_id,
+                @doctors.map { |d| ["#{d.display_name} — #{d.specialization}", d.id] },
+                { prompt: "Choose a doctor" }, class: "form-select" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :scheduled_at, "Preferred Date & Time", class: "form-label fw-semibold" %>
+          <%= f.datetime_local_field :scheduled_at, class: "form-control",
+                min: Time.current.strftime("%Y-%m-%dT%H:%M") %>
+        </div>
+
+        <div class="col-md-4">
+          <%= f.label :duration_minutes, "Duration (min)", class: "form-label fw-semibold" %>
+          <%= f.select :duration_minutes,
+                [ 15, 30, 45, 60 ].map { |m| ["#{m} minutes", m] },
+                { selected: 30 }, class: "form-select" %>
+        </div>
+
+        <div class="col-12">
+          <%= f.label :reason, "Reason for Visit", class: "form-label fw-semibold" %>
+          <%= f.text_area :reason, class: "form-control", rows: 3, placeholder: "Briefly describe your symptoms or reason..." %>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <%= f.submit "Request Appointment", class: "btn btn-primary" %>
+        <%= link_to "Cancel", patient_appointments_path, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

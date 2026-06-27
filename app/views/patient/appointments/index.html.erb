@@ -1,0 +1,52 @@
+<% content_for :title, "My Appointments" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">My Appointments</h4>
+  <%= link_to "Book Appointment", new_patient_appointment_path, class: "btn btn-primary btn-sm" %>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Date & Time</th>
+          <th>Doctor</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @appointments.empty? %>
+          <tr><td colspan="5" class="text-center text-muted py-4">
+            No appointments yet. <%= link_to "Book one now", new_patient_appointment_path %>.
+          </td></tr>
+        <% else %>
+          <% @appointments.each do |apt| %>
+            <tr>
+              <td>
+                <div class="fw-semibold"><%= apt.scheduled_at.strftime("%d %b %Y") %></div>
+                <div class="text-muted small"><%= apt.scheduled_at.strftime("%I:%M %p") %></div>
+              </td>
+              <td>
+                <div><%= apt.doctor_profile.display_name %></div>
+                <div class="text-muted small"><%= apt.doctor_profile.specialization %></div>
+              </td>
+              <td><%= truncate(apt.reason, length: 40) if apt.reason.present? %></td>
+              <td><%= render "shared/appointment_status", appointment: apt %></td>
+              <td class="text-end">
+                <%= link_to "View", patient_appointment_path(apt), class: "btn btn-sm btn-outline-secondary" %>
+                <% if apt.cancellable? %>
+                  <%= button_to "Cancel", cancel_patient_appointment_path(apt), method: :patch,
+                        class: "btn btn-sm btn-outline-danger",
+                        data: { turbo_confirm: "Cancel this appointment?" } %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

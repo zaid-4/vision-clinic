@@ -1,0 +1,46 @@
+<% content_for :title, "Appointment Details" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Appointment #<%= @appointment.id %></h4>
+    <%= render "shared/appointment_status", appointment: @appointment %>
+  </div>
+  <%= link_to "Back", patient_appointments_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4 text-muted">Doctor</dt>
+      <dd class="col-sm-8">
+        <%= @appointment.doctor_profile.display_name %>
+        <span class="text-muted small">— <%= @appointment.doctor_profile.specialization %></span>
+      </dd>
+
+      <dt class="col-sm-4 text-muted">Date & Time</dt>
+      <dd class="col-sm-8"><%= @appointment.scheduled_at.strftime("%d %b %Y, %I:%M %p") %></dd>
+
+      <dt class="col-sm-4 text-muted">Duration</dt>
+      <dd class="col-sm-8"><%= @appointment.duration_minutes %> minutes</dd>
+
+      <dt class="col-sm-4 text-muted">Reason</dt>
+      <dd class="col-sm-8"><%= @appointment.reason.presence || "—" %></dd>
+
+      <% if @appointment.checked_in_at %>
+        <dt class="col-sm-4 text-muted">Checked In</dt>
+        <dd class="col-sm-8"><%= @appointment.checked_in_at.strftime("%I:%M %p") %></dd>
+      <% end %>
+      <% if @appointment.completed_at %>
+        <dt class="col-sm-4 text-muted">Completed</dt>
+        <dd class="col-sm-8"><%= @appointment.completed_at.strftime("%I:%M %p") %></dd>
+      <% end %>
+    </dl>
+
+    <% if @appointment.cancellable? %>
+      <hr>
+      <%= button_to "Cancel Appointment", cancel_patient_appointment_path(@appointment),
+            method: :patch, class: "btn btn-outline-danger btn-sm",
+            data: { turbo_confirm: "Are you sure you want to cancel?" } %>
+    <% end %>
+  </div>
+</div>

@@ -13,7 +13,16 @@ Rails.application.routes.draw do
     resources :users
     resources :doctor_profiles
     resources :patient_profiles
-    resources :appointments
+    resources :appointments do
+      member do
+        patch :confirm
+        patch :check_in
+        patch :start
+        patch :complete
+        patch :cancel
+        patch :no_show
+      end
+    end
     resources :patient_records
     resources :prescriptions
     resources :medicines
@@ -29,7 +38,12 @@ Rails.application.routes.draw do
 
   namespace :doctor do
     resource :dashboard, only: [ :show ]
-    resources :appointments
+    resources :appointments, only: [ :index, :show ] do
+      member do
+        patch :start
+        patch :complete
+      end
+    end
     resources :patients, only: [ :index, :show ]
     resources :patient_records
     resources :prescriptions
@@ -38,7 +52,11 @@ Rails.application.routes.draw do
 
   namespace :patient do
     resource :dashboard, only: [ :show ]
-    resources :appointments
+    resources :appointments, only: [ :index, :show, :new, :create ] do
+      member do
+        patch :cancel
+      end
+    end
     resources :patient_records, only: [ :index, :show ]
     resources :prescriptions, only: [ :index, :show ]
     resources :invoices, only: [ :index, :show ]
@@ -48,7 +66,14 @@ Rails.application.routes.draw do
   namespace :reception do
     resource :dashboard, only: [ :show ]
     resources :patients
-    resources :appointments
+    resources :appointments do
+      member do
+        patch :confirm
+        patch :check_in
+        patch :cancel
+        patch :no_show
+      end
+    end
     resources :invoices
     resources :payments
   end

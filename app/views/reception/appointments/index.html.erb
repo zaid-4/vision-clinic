@@ -1,0 +1,58 @@
+<% content_for :title, "Appointments" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Appointments</h4>
+  <%= link_to "New Appointment", new_reception_appointment_path, class: "btn btn-primary btn-sm" %>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Date & Time</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @appointments.empty? %>
+          <tr><td colspan="5" class="text-center text-muted py-4">No appointments found.</td></tr>
+        <% else %>
+          <% @appointments.each do |apt| %>
+            <tr>
+              <td>
+                <div class="fw-semibold"><%= apt.scheduled_at.strftime("%d %b %Y") %></div>
+                <div class="text-muted small"><%= apt.scheduled_at.strftime("%I:%M %p") %></div>
+              </td>
+              <td><%= apt.patient_profile.user.name %></td>
+              <td><%= apt.doctor_profile.display_name %></td>
+              <td><%= render "shared/appointment_status", appointment: apt %></td>
+              <td>
+                <div class="d-flex gap-1 flex-wrap">
+                  <%= link_to "View", reception_appointment_path(apt), class: "btn btn-sm btn-outline-secondary" %>
+                  <% if apt.requested? %>
+                    <%= button_to "Confirm", confirm_reception_appointment_path(apt), method: :patch, class: "btn btn-sm btn-primary" %>
+                  <% end %>
+                  <% if apt.can_check_in? %>
+                    <%= button_to "Check In", check_in_reception_appointment_path(apt), method: :patch, class: "btn btn-sm btn-info text-white" %>
+                  <% end %>
+                  <% if apt.confirmed? %>
+                    <%= button_to "No Show", no_show_reception_appointment_path(apt), method: :patch, class: "btn btn-sm btn-dark",
+                          data: { turbo_confirm: "Mark as no-show?" } %>
+                  <% end %>
+                  <% if apt.cancellable? %>
+                    <%= button_to "Cancel", cancel_reception_appointment_path(apt), method: :patch, class: "btn btn-sm btn-outline-danger",
+                          data: { turbo_confirm: "Cancel this appointment?" } %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

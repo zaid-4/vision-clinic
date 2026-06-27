@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 4 - Appointments workflow (next up)
+Phase 5 - Patient records (next up)
 
 ## Setup Commands Used
 
@@ -22,7 +22,7 @@ Phase 4 - Appointments workflow (next up)
 - [x] Phase 1 - Auth, users, roles, dashboard redirects
 - [x] Phase 2 - Base layout, navigation, authorization policies
 - [x] Phase 3 - Doctor/patient/reception/pharmacy profiles and dashboards
-- [ ] Phase 4 - Appointments workflow
+- [x] Phase 4 - Appointments workflow
 - [ ] Phase 5 - Patient records
 - [ ] Phase 6 - Prescriptions, medicines, pharmacy workflow
 - [ ] Phase 7 - Offline invoices and payments
@@ -72,15 +72,29 @@ Phase 4 - Appointments workflow (next up)
 - No image upload UI feedback yet (Active Storage works, form accepts file)
 - No pagination on admin tables yet (Pagy available, add in Phase 14)
 
-## Next Recommended Task
+## Completed In Phase 4 (Appointments)
 
 **Phase 4 — Appointments:**
-Create `Appointment` model with status enum (requested/confirmed/checked_in/
-in_consultation/completed/cancelled/no_show). Wire up:
-- `Patient::AppointmentsController` (request, view, cancel own)
-- `Reception::AppointmentsController` (create, confirm, check-in, no-show, cancel)
-- `Doctor::AppointmentsController` (view own, move to in_consultation/completed)
-- `Admin::AppointmentsController` (manage all)
-- `AppointmentPolicy`
-- Bootstrap table/form views per namespace
-- Status transition buttons (Turbo-driven where easy)
+- `Appointment` model with 7-status enum (requested/confirmed/checked_in/
+  in_consultation/completed/cancelled/no_show)
+- `AppointmentPolicy` with per-role scope and status-transition guards
+- `Admin::AppointmentsController` — full CRUD + all 6 status transitions
+- `Reception::AppointmentsController` — create (auto-confirms), confirm,
+  check_in, cancel, no_show
+- `Doctor::AppointmentsController` — index (own only), show, start, complete
+- `Patient::AppointmentsController` — index, show, new/create (auto-requested), cancel
+- Shared partials: `_appointment_status.html.erb`, `_appointment_actions.html.erb`
+- Views for all 4 namespaces (Bootstrap tables, forms, status badges)
+- Doctor dashboard now shows real `@today_count`
+- Seeds include 1 sample confirmed appointment (tomorrow 10am)
+
+## Next Recommended Task
+
+**Phase 5 — Patient Records:**
+Add the medical history and clinical notes layer on top of existing PatientProfile:
+- `PatientRecord` model (linked to patient_profile, doctor_profile, appointment)
+  with chief_complaint, diagnosis, examination_notes, action_text :clinical_notes
+- Admin and doctor views to create/view records per patient
+- Patient read-only view of their own records
+- `PatientRecordPolicy` (patient read-own, doctor write, admin all)
+- Link from appointment show → create/view record

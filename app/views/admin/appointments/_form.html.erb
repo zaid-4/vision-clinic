@@ -1,0 +1,57 @@
+<%= form_with model: [:admin, appointment] do |f| %>
+  <% if appointment.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0 ps-3">
+        <% appointment.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Patient</label>
+      <%= f.select :patient_profile_id,
+            PatientProfile.includes(:user).order("users.name").map { |p| [p.user.name, p.id] },
+            { prompt: "Select patient" }, class: "form-select" %>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Doctor</label>
+      <%= f.select :doctor_profile_id,
+            DoctorProfile.active.includes(:user).map { |d| [d.display_name, d.id] },
+            { prompt: "Select doctor" }, class: "form-select" %>
+    </div>
+
+    <div class="col-md-6">
+      <%= f.label :scheduled_at, class: "form-label fw-semibold" %>
+      <%= f.datetime_local_field :scheduled_at, class: "form-control",
+            value: appointment.scheduled_at&.strftime("%Y-%m-%dT%H:%M") %>
+    </div>
+
+    <div class="col-md-3">
+      <%= f.label :duration_minutes, "Duration (min)", class: "form-label fw-semibold" %>
+      <%= f.number_field :duration_minutes, class: "form-control", min: 5, step: 5, value: appointment.duration_minutes || 30 %>
+    </div>
+
+    <div class="col-md-3">
+      <%= f.label :status, class: "form-label fw-semibold" %>
+      <%= f.select :status, Appointment.statuses.keys.map { |s| [s.humanize, s] },
+            {}, class: "form-select" %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :reason, class: "form-label fw-semibold" %>
+      <%= f.text_area :reason, class: "form-control", rows: 2, placeholder: "Reason for visit..." %>
+    </div>
+
+    <div class="col-12">
+      <%= f.label :notes, "Internal Notes", class: "form-label fw-semibold" %>
+      <%= f.text_area :notes, class: "form-control", rows: 2 %>
+    </div>
+  </div>
+
+  <div class="mt-4 d-flex gap-2">
+    <%= f.submit appointment.new_record? ? "Create Appointment" : "Update Appointment", class: "btn btn-primary" %>
+    <%= link_to "Cancel", admin_appointments_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
