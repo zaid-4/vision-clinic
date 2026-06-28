@@ -1,0 +1,13 @@
+Appointment Cancelled — Vision Clinic
+
+Dear <%= @patient.user.name %>,
+
+Your appointment has been cancelled.
+
+  Doctor        : <%= @doctor.display_name %>
+  Original Date : <%= @appointment.scheduled_at.strftime("%A, %d %B %Y at %I:%M %p") %>
+
+To book a new appointment, log in to your patient portal or call us directly.
+
+Thank you,
+Vision Clinic Team

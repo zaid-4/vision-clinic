@@ -30,7 +30,7 @@ Phase 10 - Public CMS pages/sections/settings (next up)
 - [x] Phase 9 - Blog search with pg_search
 - [x] Phase 10 - Public CMS pages/sections/settings
 - [x] Phase 11 - Active Storage uploads and Action Text polish
-- [ ] Phase 12 - Email setup and documentation
+- [x] Phase 12 - Email setup and documentation
 - [ ] Phase 13 - Audit logging and security hardening
 - [ ] Phase 14 - UI polish and manual QA
 
@@ -196,19 +196,33 @@ Phase 10 - Public CMS pages/sections/settings (next up)
 - `trix-content` class verified on all Action Text render sites (blog show, admin blog show,
   patient records, CMS page show, admin page show)
 
+## Completed In Phase 12 (Email Setup)
+
+**Phase 12 — Email Setup & Documentation:**
+- `ApplicationMailer` default `from:` now reads `DEFAULT_FROM_EMAIL` ENV var
+- `AppointmentMailer` with three actions: `confirmation`, `cancellation`, `reminder`
+- HTML + plain-text views for all three mailer actions
+- `deliver_later` wired in:
+  - `Reception::AppointmentsController#create` → confirmation
+  - `Reception::AppointmentsController#cancel` → cancellation
+  - `Patient::AppointmentsController#create` → confirmation
+  - `Patient::AppointmentsController#cancel` → cancellation
+- Production SMTP via ENV vars already set in `config/environments/production.rb`
+- Development uses `letter_opener` (already configured)
+- `.env.example` created with all required keys (no values); committed to repo
+- `.gitignore` updated to exclude `.env*` but allow `.env.example`
+
 ## Current Phase
 
-Phase 11 complete. Next: Phase 12 (Email setup documentation).
+Phase 12 complete. Next: Phase 13 (Audit logging with PaperTrail and security hardening).
 
 ## Next Recommended Task
 
-**Phase 12 — Email Setup & Documentation:**
-- Add ActionMailer configuration block in `config/environments/production.rb` using ENV vars:
-  `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_DOMAIN`
-- Add `config/environments/development.rb` letter_opener or mailcatcher config
-- Create `app/mailers/application_mailer.rb` default layout
-- Create `AppointmentMailer`: confirmation email to patient on booking; reminder scaffold
-- Create `app/views/appointment_mailer/confirmation.html.erb`
-- Wire `AppointmentMailer.confirmation(appointment).deliver_later` in
-  `Reception::AppointmentsController#create`
-- Document `.env.example` with all required SMTP keys (no hardcoded credentials)
+**Phase 13 — Audit Logging & Security Hardening:**
+- Add `has_paper_trail` to key models: User, Appointment, Prescription, Invoice, Payment
+- Admin: versions index/show for audit log browsing (`/admin/audit_log`)
+- Add `rack-attack` gem for rate limiting (login attempts, API endpoints)
+- Set `config.force_ssl = true` in production (already scaffolded, verify it's on)
+- Add `config.session_store` with secure options in production
+- `Content-Security-Policy` headers via `config/initializers/content_security_policy.rb`
+- Verify Devise lockable module is enabled (locks account after N failed logins)

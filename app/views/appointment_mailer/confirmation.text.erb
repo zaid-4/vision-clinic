@@ -1,0 +1,18 @@
+Appointment Confirmed — Vision Clinic
+
+Dear <%= @patient.user.name %>,
+
+Your appointment has been confirmed. Details below:
+
+  Doctor    : <%= @doctor.display_name %>
+  Date/Time : <%= @appointment.scheduled_at.strftime("%A, %d %B %Y at %I:%M %p") %>
+  Duration  : <%= @appointment.duration_minutes %> minutes
+<% if @appointment.reason.present? %>
+  Reason    : <%= @appointment.reason %>
+<% end %>
+
+Please arrive 10 minutes early. To reschedule or cancel, log in to your patient
+portal or contact us directly.
+
+Thank you,
+Vision Clinic Team

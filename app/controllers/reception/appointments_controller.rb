@@ -21,6 +21,7 @@ class Reception::AppointmentsController < Reception::BaseController
     @appointment.status = :confirmed
     authorize @appointment
     if @appointment.save
+      AppointmentMailer.confirmation(@appointment).deliver_later
       redirect_to reception_appointment_path(@appointment), notice: "Appointment booked."
     else
       render :new, status: :unprocessable_entity
@@ -53,6 +54,7 @@ class Reception::AppointmentsController < Reception::BaseController
   def cancel
     authorize @appointment, :cancel?
     @appointment.update!(status: :cancelled, cancelled_at: Time.current)
+    AppointmentMailer.cancellation(@appointment).deliver_later
     redirect_back_or_to reception_appointments_path, notice: "Appointment cancelled."
   end
 

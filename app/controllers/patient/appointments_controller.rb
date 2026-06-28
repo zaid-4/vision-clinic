@@ -24,6 +24,7 @@ class Patient::AppointmentsController < Patient::BaseController
     @appointment.status = :requested
     authorize @appointment
     if @appointment.save
+      AppointmentMailer.confirmation(@appointment).deliver_later
       redirect_to patient_appointment_path(@appointment), notice: "Appointment requested. We will confirm shortly."
     else
       @doctors = DoctorProfile.active.includes(:user)
@@ -35,6 +36,7 @@ class Patient::AppointmentsController < Patient::BaseController
     authorize @appointment, :cancel?
     if @appointment.cancellable?
       @appointment.update!(status: :cancelled, cancelled_at: Time.current)
+      AppointmentMailer.cancellation(@appointment).deliver_later
       redirect_to patient_appointments_path, notice: "Appointment cancelled."
     else
       redirect_to patient_appointment_path(@appointment), alert: "This appointment cannot be cancelled."

@@ -1,0 +1,14 @@
+Appointment Reminder — Vision Clinic
+
+Dear <%= @patient.user.name %>,
+
+This is a reminder that you have an appointment tomorrow.
+
+  Doctor    : <%= @doctor.display_name %>
+  Date/Time : <%= @appointment.scheduled_at.strftime("%A, %d %B %Y at %I:%M %p") %>
+  Duration  : <%= @appointment.duration_minutes %> minutes
+
+Please arrive 10 minutes early.
+
+See you tomorrow,
+Vision Clinic Team

@@ -1,0 +1,23 @@
+<h2>Appointment Cancelled</h2>
+
+<p>Dear <%= @patient.user.name %>,</p>
+
+<p>Your appointment at <strong>Vision Clinic</strong> has been cancelled.</p>
+
+<table style="border-collapse:collapse;width:100%;max-width:500px;margin:16px 0">
+  <tr>
+    <td style="padding:8px 12px;background:#f8f9fa;font-weight:bold;border:1px solid #dee2e6;width:40%">Doctor</td>
+    <td style="padding:8px 12px;border:1px solid #dee2e6"><%= @doctor.display_name %></td>
+  </tr>
+  <tr>
+    <td style="padding:8px 12px;background:#f8f9fa;font-weight:bold;border:1px solid #dee2e6">Original Date</td>
+    <td style="padding:8px 12px;border:1px solid #dee2e6"><%= @appointment.scheduled_at.strftime("%A, %d %B %Y at %I:%M %p") %></td>
+  </tr>
+</table>
+
+<p>To book a new appointment, please log in to your patient portal or call us directly.</p>
+
+<p>
+  Thank you,<br>
+  <strong>Vision Clinic Team</strong>
+</p>

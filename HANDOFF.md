@@ -2,86 +2,74 @@
 
 ## Last Session Summary
 
-Phases 1–11 complete. Active Storage uploads are wired end-to-end: blog posts
-have an optional cover image (shown on index cards and post show pages); doctor
-profile images display on the dashboard and admin profile pages. All doctor
-dashboard stats are now real counts (appointments today, pending prescriptions,
-blog post count — no more "—" placeholders).
+Phases 1–12 complete. Email delivery is fully wired: appointment confirmations
+and cancellations fire `deliver_later` from both the reception and patient
+controllers. Three mailer actions exist (confirmation, cancellation, reminder)
+with HTML and plain-text views. Production uses ENV-var SMTP; development uses
+letter_opener. `.env.example` is committed to the repo.
 
-## Files Changed In Phase 11
+## Files Changed In Phase 12
 
-- `app/models/blog_post.rb` — added `has_one_attached :cover_image`
-- `app/controllers/admin/blog_posts_controller.rb` — added `:cover_image` to permitted params
-- `app/views/admin/blog_posts/_form.html.erb` — cover image file field + current-image preview
-- `app/views/admin/blog_posts/show.html.erb` — cover image thumbnail in sidebar card
-- `app/views/blog_posts/index.html.erb` — cover image as `card-img-top`
-- `app/views/blog_posts/show.html.erb` — cover image as full-width hero
-- `app/controllers/doctor/dashboards_controller.rb` — added `@pending_rx`, `@blog_post_count`
-- `app/views/doctor/dashboards/show.html.erb` — profile image fallback logic; real stat counts
+- `app/mailers/application_mailer.rb` — default from: uses `DEFAULT_FROM_EMAIL` ENV
+- `app/mailers/appointment_mailer.rb` — new; confirmation, cancellation, reminder
+- `app/views/appointment_mailer/confirmation.{html,text}.erb`
+- `app/views/appointment_mailer/cancellation.{html,text}.erb`
+- `app/views/appointment_mailer/reminder.{html,text}.erb`
+- `app/controllers/reception/appointments_controller.rb` — deliver_later on create + cancel
+- `app/controllers/patient/appointments_controller.rb` — deliver_later on create + cancel
+- `.env.example` — created with all required ENV keys (no values)
+- `.gitignore` — added `!/.env.example` to allow committing the template
 
-## Commands Run In Phase 11
+## Commands Run In Phase 12
 
-None (no new migrations needed — Active Storage tables were created in Phase 0).
+None (no migrations, no bundle install — letter_opener was already in Gemfile).
 
 ## Current Working State
 
-- Upload a cover image when creating/editing a blog post in `/admin/blog_posts`
-- Image appears on the public blog index card and full post show
-- Doctor profile images: upload via `/admin/doctor_profiles/:id/edit`, displays on
-  admin show page and doctor dashboard
-- Doctor dashboard: all 3 stat cards show real DB counts
-- All Action Text (`trix-content`) render sites verified correct
+- Booking an appointment (reception or patient) sends a confirmation email
+- Cancelling an appointment sends a cancellation email
+- `reminder` action exists for future cron/job wiring
+- In development: emails open in browser via letter_opener
+- In production: emails sent via SMTP using ENV vars in production.rb
 
 ## Next Agent Should Do
 
-**Phase 12 — Email Setup & Documentation:**
+**Phase 13 — Audit Logging & Security Hardening:**
 
-1. **SMTP config — production** (`config/environments/production.rb`):
-   ```ruby
-   config.action_mailer.delivery_method = :smtp
-   config.action_mailer.smtp_settings = {
-     address:              ENV["SMTP_HOST"],
-     port:                 ENV.fetch("SMTP_PORT", 587).to_i,
-     domain:               ENV["SMTP_DOMAIN"],
-     user_name:            ENV["SMTP_USERNAME"],
-     password:             ENV["SMTP_PASSWORD"],
-     authentication:       :plain,
-     enable_starttls_auto: true
-   }
-   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "visionclinic.com") }
-   ```
+1. **PaperTrail** — already in Gemfile; migration may already exist. Check:
+   - `rails db:migrate:status | grep paper_trail` — if not run, run it
+   - Add `has_paper_trail` to: `User`, `Appointment`, `PatientRecord`,
+     `Prescription`, `Invoice`, `Payment`
+   - PaperTrail needs `Current.user` wired as `whodunnit` — add
+     `PaperTrail.request.whodunnit = current_user&.id&.to_s` in
+     `ApplicationController` before_action
 
-2. **SMTP config — development** (`config/environments/development.rb`):
-   ```ruby
-   config.action_mailer.delivery_method = :letter_opener
-   config.action_mailer.perform_deliveries = true
-   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
-   ```
-   Add `gem "letter_opener"` to Gemfile (development group).
+2. **Admin audit log** (`/admin/audit_log`):
+   - `Admin::AuditLogController` with `index` (paginated versions, newest first)
+   - Filter by item_type (User, Appointment, etc.) and whodunnit
+   - View: table with columns: when, who, model, record ID, event (create/update/destroy)
+   - Route: `get "audit_log", to: "audit_log#index"` inside admin namespace
 
-3. **`.env.example`** — create in project root with SMTP keys (no values):
-   ```
-   SMTP_HOST=
-   SMTP_PORT=587
-   SMTP_DOMAIN=
-   SMTP_USERNAME=
-   SMTP_PASSWORD=
-   APP_HOST=
-   ```
+3. **Rack::Attack** rate limiting:
+   - Add `gem "rack-attack"` to Gemfile and `bundle install`
+   - `config/initializers/rack_attack.rb`:
+     - Throttle login attempts: 5 per 20s per IP on `POST /users/sign_in`
+     - Throttle all requests: 300 per 5min per IP
 
-4. **`AppointmentMailer`**:
-   - `app/mailers/appointment_mailer.rb` with `#confirmation(appointment)` and
-     `#cancellation(appointment)` methods
-   - `app/views/appointment_mailer/confirmation.html.erb` — appointment details
-   - `app/views/appointment_mailer/cancellation.html.erb`
+4. **Security headers** — check `config/initializers/content_security_policy.rb`:
+   - Ensure it's not completely commented out
+   - Allow `self`, `blob:`, Action Cable ws:// for CSP script/connect sources
+   - Keep it non-blocking (report-only is fine for MVP)
 
-5. **Wire up deliveries:**
-   - `Reception::AppointmentsController#create` → `AppointmentMailer.confirmation(@appointment).deliver_later`
-   - `Reception::AppointmentsController#cancel_appointment` (or equivalent) →
-     `AppointmentMailer.cancellation(@appointment).deliver_later`
-   - `Patient::AppointmentsController#create` → same confirmation mailer
+5. **Devise lockable** — check `config/initializers/devise.rb`:
+   - `config.lock_strategy = :failed_attempts`
+   - `config.maximum_attempts = 10`
+   - `config.unlock_strategy = :time`
+   - `config.unlock_in = 1.hour`
+   - If `lockable` not in the Devise modules list on `User`, add it and generate
+     a migration to add `locked_at` and `failed_attempts` columns
 
-6. Mark Phase 12 `[x]` in PROJECT_STATUS.md and update HANDOFF.md
+6. Mark Phase 13 `[x]` in PROJECT_STATUS.md and update HANDOFF.md
 
 ## Do Not Do Yet
 
@@ -89,6 +77,5 @@ None (no new migrations needed — Active Storage tables were created in Phase 0
 - Do not add tests
 - Do not add Stripe
 - Do not add AI/RAG
-- Do not hardcode Gmail credentials — use SMTP ENV vars only
-- PaperTrail audit is Phase 13
 - Pagy pagination is Phase 14
+- UI polish is Phase 14
