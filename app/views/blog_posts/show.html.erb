@@ -1,3 +1,65 @@
+<% content_for :title, @post.title %>
+
 <div class="container py-5">
-  <p class="text-muted">Blog post detail — coming in Phase 8.</p>
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <% if @post.blog_category %>
+        <%= link_to @post.blog_category.name, blog_category_path(@post.blog_category.slug),
+            class: "badge bg-primary-subtle text-primary text-decoration-none mb-3" %>
+      <% end %>
+
+      <h1 class="fw-bold mb-3"><%= @post.title %></h1>
+
+      <div class="d-flex align-items-center gap-3 text-muted small mb-4">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+               style="width:32px;height:32px;font-size:0.75rem">
+            <%= @post.author.name.first.upcase %>
+          </div>
+          <span><%= @post.author.name %></span>
+        </div>
+        <span>·</span>
+        <span><%= @post.published_at&.strftime("%B %d, %Y") || @post.created_at.strftime("%B %d, %Y") %></span>
+        <span>·</span>
+        <span><%= @post.reading_time_minutes %> min read</span>
+      </div>
+
+      <% if @post.excerpt.present? %>
+        <p class="lead text-muted border-start border-4 border-primary ps-3 mb-4"><%= @post.excerpt %></p>
+      <% end %>
+
+      <div class="trix-content mb-4">
+        <%= @post.body %>
+      </div>
+
+      <% if @post.blog_tags.any? %>
+        <div class="mb-4">
+          <% @post.blog_tags.each do |tag| %>
+            <span class="badge bg-light text-dark border me-1"><%= tag.name %></span>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= link_to "← Back to Blog", blog_posts_path, class: "btn btn-outline-primary btn-sm" %>
+
+      <% if @related.present? %>
+        <hr class="my-5">
+        <h5 class="fw-bold mb-3">Related Articles</h5>
+        <div class="row g-3">
+          <% @related.each do |related| %>
+            <div class="col-md-4">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <h6 class="fw-semibold mb-1">
+                    <%= link_to related.title, blog_post_path(related.slug), class: "text-decoration-none text-dark" %>
+                  </h6>
+                  <p class="text-muted small mb-0"><%= related.published_at.strftime("%b %d, %Y") %></p>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
 </div>

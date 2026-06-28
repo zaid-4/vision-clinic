@@ -1,0 +1,26 @@
+<% content_for :title, @post.title %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0"><%= @post.title %></h4>
+    <span class="badge bg-<%= @post.published? ? 'success' : 'secondary' %>"><%= @post.status.humanize %></span>
+    <% unless @post.published? %>
+      <small class="text-muted ms-2">Pending admin review before going live</small>
+    <% end %>
+  </div>
+  <div class="d-flex gap-2">
+    <% if policy(@post).edit? %>
+      <%= link_to "Edit", edit_doctor_blog_post_path(@post), class: "btn btn-outline-secondary btn-sm" %>
+    <% end %>
+    <%= link_to "Back", doctor_blog_posts_path, class: "btn btn-outline-primary btn-sm" %>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <% if @post.excerpt.present? %>
+      <p class="lead text-muted border-start border-4 border-primary ps-3 mb-4"><%= @post.excerpt %></p>
+    <% end %>
+    <div class="trix-content"><%= @post.body %></div>
+  </div>
+</div>

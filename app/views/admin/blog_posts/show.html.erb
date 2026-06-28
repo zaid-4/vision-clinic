@@ -1,0 +1,72 @@
+<% content_for :title, @post.title %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0"><%= @post.title %></h4>
+    <span class="badge bg-<%= @post.published? ? 'success' : 'secondary' %>"><%= @post.status.humanize %></span>
+    <% if @post.blog_category %>
+      <span class="badge bg-primary ms-1"><%= @post.blog_category.name %></span>
+    <% end %>
+  </div>
+  <div class="d-flex gap-2">
+    <% if @post.published? %>
+      <%= button_to "Unpublish", unpublish_admin_blog_post_path(@post), method: :patch,
+          class: "btn btn-outline-warning btn-sm" %>
+    <% else %>
+      <%= button_to "Publish", publish_admin_blog_post_path(@post), method: :patch,
+          class: "btn btn-success btn-sm" %>
+    <% end %>
+    <%= link_to "Edit", edit_admin_blog_post_path(@post), class: "btn btn-outline-secondary btn-sm" %>
+    <%= link_to "View on Blog", blog_post_path(@post.slug), class: "btn btn-outline-primary btn-sm", target: "_blank" if @post.published? %>
+    <%= link_to "Back", admin_blog_posts_path, class: "btn btn-outline-secondary btn-sm" %>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <dl class="mb-0">
+          <dt class="text-muted small">Author</dt>
+          <dd><%= @post.author.name %></dd>
+          <dt class="text-muted small">Category</dt>
+          <dd><%= @post.blog_category&.name || "—" %></dd>
+          <dt class="text-muted small">Tags</dt>
+          <dd>
+            <% if @post.blog_tags.any? %>
+              <% @post.blog_tags.each do |t| %>
+                <span class="badge bg-light text-dark border me-1"><%= t.name %></span>
+              <% end %>
+            <% else %>
+              —
+            <% end %>
+          </dd>
+          <dt class="text-muted small">Slug</dt>
+          <dd class="font-monospace small"><%= @post.slug %></dd>
+          <dt class="text-muted small">Reading Time</dt>
+          <dd><%= @post.reading_time_minutes %> min</dd>
+          <% if @post.published_at %>
+            <dt class="text-muted small">Published</dt>
+            <dd><%= @post.published_at.strftime("%d %b %Y %I:%M %p") %></dd>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <% if @post.excerpt.present? %>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+          <h6 class="fw-semibold text-muted text-uppercase small mb-2">Excerpt</h6>
+          <p class="mb-0 text-muted fst-italic"><%= @post.excerpt %></p>
+        </div>
+      </div>
+    <% end %>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-semibold text-muted text-uppercase small mb-3">Content</h6>
+        <div class="trix-content"><%= @post.body %></div>
+      </div>
+    </div>
+  </div>
+</div>

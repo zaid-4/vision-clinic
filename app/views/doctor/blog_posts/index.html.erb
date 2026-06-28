@@ -1,0 +1,43 @@
+<% content_for :title, "My Blog Posts" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">My Blog Posts</h4>
+  <%= link_to "Write New Post", new_doctor_blog_post_path, class: "btn btn-primary btn-sm" %>
+</div>
+
+<% if @posts.empty? %>
+  <div class="card border-0 shadow-sm text-center py-5">
+    <p class="text-muted mb-2">No posts yet. Share your expertise!</p>
+    <%= link_to "Write First Post", new_doctor_blog_post_path, class: "btn btn-primary btn-sm" %>
+  </div>
+<% else %>
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Title</th><th>Category</th><th>Status</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% @posts.each do |post| %>
+            <tr>
+              <td class="fw-semibold"><%= post.title %></td>
+              <td class="text-muted small"><%= post.blog_category&.name || "—" %></td>
+              <td>
+                <span class="badge bg-<%= post.published? ? 'success' : 'secondary' %>">
+                  <%= post.status.humanize %>
+                </span>
+              </td>
+              <td class="text-muted small"><%= post.created_at.strftime("%b %d, %Y") %></td>
+              <td class="text-end">
+                <%= link_to "View", doctor_blog_post_path(post), class: "btn btn-sm btn-outline-primary" %>
+                <% if policy(post).edit? %>
+                  <%= link_to "Edit", edit_doctor_blog_post_path(post), class: "btn btn-sm btn-outline-secondary" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>

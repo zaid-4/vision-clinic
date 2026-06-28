@@ -11,8 +11,9 @@ class User < ApplicationRecord
     content_manager: 5
   }
 
-  has_one :doctor_profile, dependent: :destroy
-  has_one :patient_profile, dependent: :destroy
+  has_one  :doctor_profile,  dependent: :destroy
+  has_one  :patient_profile, dependent: :destroy
+  has_many :blog_posts,      foreign_key: :author_id, dependent: :nullify
 
   validates :name, presence: true
   validates :role, presence: true

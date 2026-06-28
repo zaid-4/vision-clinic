@@ -1,0 +1,46 @@
+<%= form_with model: [:doctor, post], local: true do |f| %>
+  <% if post.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0"><% post.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-12">
+      <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+      <%= f.text_field :title, class: "form-control", placeholder: "Article title" %>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Category</label>
+      <%= f.select :blog_category_id,
+          @categories.map { |c| [c.name, c.id] },
+          { include_blank: "No category" },
+          class: "form-select" %>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold">Tags</label>
+      <%= f.select :blog_tag_ids,
+          @tags.map { |t| [t.name, t.id] },
+          {},
+          class: "form-select", multiple: true, size: 4 %>
+      <small class="text-muted">Hold Ctrl/Cmd to select multiple</small>
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold">Excerpt</label>
+      <%= f.text_area :excerpt, class: "form-control", rows: 2, placeholder: "Short summary..." %>
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold">Body <span class="text-danger">*</span></label>
+      <%= f.rich_text_area :body %>
+    </div>
+    <div class="col-12">
+      <div class="alert alert-info mb-0 small">
+        Posts are saved as drafts. An admin will publish your post once reviewed.
+      </div>
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <%= f.submit post.new_record? ? "Save Draft" : "Update Post", class: "btn btn-primary" %>
+      <%= link_to "Cancel", doctor_blog_posts_path, class: "btn btn-outline-secondary" %>
+    </div>
+  </div>
+<% end %>

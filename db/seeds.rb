@@ -97,6 +97,37 @@ Appointment.find_or_create_by!(
 end
 puts "  appointment created"
 
+puts "Seeding blog categories and tags..."
+
+eye_care = BlogCategory.find_or_create_by!(name: "Eye Care Tips")
+glaucoma = BlogCategory.find_or_create_by!(name: "Glaucoma")
+nutrition = BlogCategory.find_or_create_by!(name: "Nutrition & Vision")
+
+tag_vision   = BlogTag.find_or_create_by!(name: "Vision Health")
+tag_children = BlogTag.find_or_create_by!(name: "Children's Eyes")
+tag_tips     = BlogTag.find_or_create_by!(name: "Practical Tips")
+
+puts "  blog categories and tags seeded"
+
+puts "Seeding sample blog post..."
+
+doctor_user = User.find_by!(email: "doctor@visionclinic.com")
+
+unless BlogPost.exists?(title: "5 Tips for Healthy Eyes")
+  post = BlogPost.create!(
+    title:         "5 Tips for Healthy Eyes",
+    author:        doctor_user,
+    blog_category: eye_care,
+    excerpt:       "Simple daily habits that can protect your vision for years to come.",
+    status:        :published,
+    published_at:  1.week.ago
+  )
+  post.body = "Regular eye exams, a balanced diet rich in omega-3s, UV protection, screen breaks, and not smoking are the five most impactful things you can do for long-term eye health."
+  post.save!
+  post.blog_tags << tag_vision << tag_tips
+  puts "  sample blog post created and published"
+end
+
 puts "Seeding medicines..."
 
 [

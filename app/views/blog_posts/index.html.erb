@@ -1,4 +1,64 @@
+<% content_for :title, defined?(@category) && @category ? "#{@category.name} — Blog" : "Blog" %>
+
 <div class="container py-5">
-  <h2 class="fw-bold mb-4">Blog</h2>
-  <p class="text-muted">Blog posts will appear here once published. (Phase 8)</p>
+  <div class="row">
+    <div class="col-lg-8">
+      <h2 class="fw-bold mb-1">
+        <% if @category %>
+          <%= @category.name %>
+        <% else %>
+          Health Blog
+        <% end %>
+      </h2>
+      <p class="text-muted mb-4">Eye care tips, news, and insights from our doctors.</p>
+
+      <% if @posts.empty? %>
+        <div class="text-center py-5">
+          <p class="text-muted">No posts yet. Check back soon.</p>
+        </div>
+      <% else %>
+        <% @posts.each do |post| %>
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+              <% if post.blog_category %>
+                <span class="badge bg-primary-subtle text-primary mb-2"><%= post.blog_category.name %></span>
+              <% end %>
+              <h4 class="fw-bold mb-2">
+                <%= link_to post.title, blog_post_path(post.slug), class: "text-decoration-none text-dark stretched-link" %>
+              </h4>
+              <% if post.excerpt.present? %>
+                <p class="text-muted mb-3"><%= post.excerpt %></p>
+              <% end %>
+              <div class="d-flex align-items-center gap-3 text-muted small">
+                <span>By <%= post.author.name %></span>
+                <span>·</span>
+                <span><%= post.published_at.strftime("%b %d, %Y") %></span>
+                <span>·</span>
+                <span><%= post.reading_time_minutes %> min read</span>
+                <% if post.blog_tags.any? %>
+                  <span>·</span>
+                  <% post.blog_tags.each do |tag| %>
+                    <span class="badge bg-light text-dark border"><%= tag.name %></span>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold border-bottom">Categories</div>
+        <div class="list-group list-group-flush">
+          <%= link_to "All Posts", blog_posts_path, class: "list-group-item list-group-item-action #{@category.nil? ? 'active' : ''}" %>
+          <% @categories.each do |cat| %>
+            <%= link_to cat.name, blog_category_path(cat.slug),
+                class: "list-group-item list-group-item-action #{@category == cat ? 'active' : ''}" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

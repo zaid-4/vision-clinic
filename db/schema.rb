@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_27_214459) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_28_065222) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -71,6 +71,48 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_214459) do
     t.index ["patient_profile_id"], name: "index_appointments_on_patient_profile_id"
     t.index ["scheduled_at"], name: "index_appointments_on_scheduled_at"
     t.index ["status"], name: "index_appointments_on_status"
+  end
+
+  create_table "blog_categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_blog_categories_on_slug", unique: true
+  end
+
+  create_table "blog_post_tags", force: :cascade do |t|
+    t.bigint "blog_post_id", null: false
+    t.bigint "blog_tag_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["blog_post_id", "blog_tag_id"], name: "index_blog_post_tags_on_blog_post_id_and_blog_tag_id", unique: true
+    t.index ["blog_post_id"], name: "index_blog_post_tags_on_blog_post_id"
+    t.index ["blog_tag_id"], name: "index_blog_post_tags_on_blog_tag_id"
+  end
+
+  create_table "blog_posts", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.bigint "author_id", null: false
+    t.bigint "blog_category_id"
+    t.integer "status", default: 0, null: false
+    t.datetime "published_at"
+    t.string "excerpt"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_blog_posts_on_author_id"
+    t.index ["blog_category_id"], name: "index_blog_posts_on_blog_category_id"
+    t.index ["slug"], name: "index_blog_posts_on_slug", unique: true
+    t.index ["status"], name: "index_blog_posts_on_status"
+  end
+
+  create_table "blog_tags", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_blog_tags_on_slug", unique: true
   end
 
   create_table "doctor_profiles", force: :cascade do |t|
@@ -244,6 +286,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_27_214459) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "appointments", "doctor_profiles"
   add_foreign_key "appointments", "patient_profiles"
+  add_foreign_key "blog_post_tags", "blog_posts"
+  add_foreign_key "blog_post_tags", "blog_tags"
+  add_foreign_key "blog_posts", "blog_categories"
   add_foreign_key "doctor_profiles", "users"
   add_foreign_key "invoice_items", "invoices"
   add_foreign_key "invoices", "appointments"
