@@ -28,7 +28,7 @@ Phase 10 - Public CMS pages/sections/settings (next up)
 - [x] Phase 7 - Offline invoices and payments
 - [x] Phase 8 - Blogs, categories, tags, publishing workflow
 - [x] Phase 9 - Blog search with pg_search
-- [ ] Phase 10 - Public CMS pages/sections/settings
+- [x] Phase 10 - Public CMS pages/sections/settings
 - [ ] Phase 11 - Active Storage uploads and Action Text polish
 - [ ] Phase 12 - Email setup and documentation
 - [ ] Phase 13 - Audit logging and security hardening
@@ -166,12 +166,31 @@ Phase 10 - Public CMS pages/sections/settings (next up)
 - `BlogSearchController` now uses `.search_full_text` instead of ILIKE
 - Search form added to public blog index page
 
+## Completed In Phase 10 (CMS Pages & Site Settings)
+
+**Phase 10 — Public CMS Pages & Site Settings:**
+- `Page` model: title, slug (FriendlyId), body (Action Text), published boolean
+- `SiteSetting` model: key/value store with DEFAULTS hash fallback; class methods
+  `get`, `set`, `all_as_hash`
+- `PagePolicy` — public read published, admin/content_manager CRUD
+- `SiteSettingPolicy` — admin/content_manager only
+- Public `PagesController` — renders at `/pages/:slug`, gates unpublished behind auth
+- `Admin::PagesController` — full CRUD (numeric ID for admin, slug for public)
+- `Admin::SiteSettingsController` — single-resource show/update
+- Admin views: pages index (table), show, new, edit, _form with Trix body
+- Admin site settings: grouped form (Clinic Info + Hours/Social)
+- Home page updated to use SiteSettings and display recent blog posts + page links
+- Seeds: 8 site settings + 3 CMS pages (About Us, Services, Contact)
+
+## Current Phase
+
+Phase 10 complete. Next: Phase 11 (Active Storage uploads and Action Text polish).
+
 ## Next Recommended Task
 
-**Phase 10 — Public CMS Pages:**
-- `Page` model (title, slug via FriendlyId, body via Action Text, published boolean)
-- `SiteSetting` model (key string, value text, setting_type: string/text/boolean)
-- Admin CRUD for pages and site settings
-- Public `PagesController` renders pages at `GET /pages/:slug`
-- SiteSettings used to store clinic name, tagline, contact info, social links
-- Seed a few default pages (About, Contact, Services) and settings
+**Phase 11 — Active Storage Uploads & Action Text Polish:**
+- Doctor profile image upload (already wired in model, add UI)
+- Blog post cover image (has_one_attached :cover_image in BlogPost)
+- Show cover image in public blog index and post show
+- Action Text image insertion works by default; verify in blog and patient records
+- Admin: add image management to doctor profiles and blog posts

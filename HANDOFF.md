@@ -2,67 +2,61 @@
 
 ## Last Session Summary
 
-Phases 1–9 complete. pg_search full-text search is now live on the blog using
-tsearch (English dictionary + prefix) combined with trigram fallback. Category
-names and tag names are included in the search index.
+Phases 1–10 complete. CMS pages and site settings are live. The public home
+page now loads real clinic settings from SiteSetting, shows recent blog posts,
+and links to published CMS pages. Seeds produce 8 settings + 3 pages.
 
-## Files Changed In Phase 9
+## Files Changed In Phase 10
 
-- `db/migrate/20260628072603_enable_pg_trgm.rb` — pg_trgm + unaccent extensions
-- `app/models/blog_post.rb` — added PgSearch::Model + pg_search_scope
-- `app/controllers/blog_search_controller.rb` — replaced ILIKE with search_full_text
-- `app/views/blog_posts/index.html.erb` — added search form at top
+- `db/migrate/*_create_pages.rb` + `*_create_site_settings.rb`
+- `app/models/page.rb` — FriendlyId, Action Text body, published scope
+- `app/models/site_setting.rb` — key/value store, DEFAULTS, class helpers
+- `app/policies/page_policy.rb` / `app/policies/site_setting_policy.rb`
+- `app/controllers/pages_controller.rb` — public show with slug
+- `app/controllers/admin/pages_controller.rb` — full CRUD
+- `app/controllers/admin/site_settings_controller.rb` — single-resource show/update
+- `app/views/admin/pages/` — index, show, new, edit, _form
+- `app/views/admin/site_settings/show.html.erb`
+- `app/views/pages/show.html.erb`
+- `app/controllers/home_controller.rb` — loads @settings, @recent_posts, @pages
+- `app/views/home/index.html.erb` — hero, info bar, page cards, blog teasers
+- `db/seeds.rb` — site settings + 3 CMS pages appended
+- `config/routes.rb` — public pages route + admin resource :site_settings
 
-## Commands Run In Phase 9
+## Commands Run In Phase 10
 
-- `rails db:migrate` (EnablePgTrgm)
+- `rails db:migrate` (CreatePages, CreateSiteSettings)
+- `rails db:seed` (8 settings + 3 pages created)
 
 ## Current Working State
 
-- `/blog/search?q=eye` now uses PostgreSQL full-text search (tsearch + trigram)
-- Searches across: title (weight A), excerpt (weight B), category name, tag names
-- Public blog index has a search bar that submits to /blog/search
-- All prior phases remain stable
+- `/pages/about-us`, `/pages/services`, `/pages/contact` render via FriendlyId
+- Admin at `/admin/pages` — full CRUD with Trix body editor
+- Admin at `/admin/site_settings` — grouped settings form, saved with PATCH
+- Home page uses SiteSettings for clinic name, tagline, contact strip
+- Blog search, prescriptions, invoices, patient records all remain stable
 
 ## Next Agent Should Do
 
-**Phase 10 — Public CMS Pages:**
+**Phase 11 — Active Storage Uploads & Action Text Polish:**
 
-1. Generate migrations:
-   - `rails generate migration CreatePages title:string slug:string published:boolean`
-   - `rails generate migration CreateSiteSettings key:string value:text setting_type:string`
+1. **Blog post cover image:**
+   - Add `has_one_attached :cover_image` to `BlogPost`
+   - Add `cover_image` to `Admin::BlogPostsController#blog_post_params`
+   - Show cover image in `app/views/blog_posts/index.html.erb` (card top)
+   - Show cover image in `app/views/blog_posts/show.html.erb` (hero)
+   - Add file input to `app/views/admin/blog_posts/_form.html.erb`
 
-2. Models:
-   - `Page`: FriendlyId on :title, has_rich_text :body, validates :title presence,
-     scope :published → where(published: true)
-   - `SiteSetting`: validates :key uniqueness, class method `.get(key)` returns value,
-     `.set(key, value)` upserts
+2. **Doctor profile image UI:**
+   - Model already has `has_one_attached :profile_image` (Phase 3)
+   - Verify admin `DoctorProfile` form has `<%= f.file_field :profile_image %>`
+   - Show image in `app/views/admin/doctor_profiles/show.html.erb` and doctor dashboard
 
-3. Policies:
-   - `PagePolicy`: public can read published; admin/content_manager can CRUD
-   - `SiteSettingPolicy`: admin/content_manager only
+3. **Action Text polish:**
+   - Ensure `trix-content` CSS is applied everywhere rich text is rendered
+   - Check blog post body displays embedded images correctly (Action Text default)
 
-4. Controllers:
-   - `Admin::PagesController` — full CRUD
-   - `Admin::SiteSettingsController` — index (edit all as one form), update
-   - Public `PagesController` — show at `/pages/:slug`
-
-5. Routes:
-   - `resources :pages, only: [:show], param: :slug` (public)
-   - `resources :pages` + `resources :site_settings` inside admin namespace
-
-6. Views:
-   - Admin pages: index (table), show, new/edit with Trix body
-   - Admin site settings: single-page form (key → label, value → text input)
-   - Public page show: full-width content card
-
-7. Seed default data:
-   - SiteSettings: clinic_name, tagline, address, phone, email
-   - Pages: "About Us", "Services", "Contact"
-
-8. Update home page (`HomeController#index`) to load SiteSettings for display
-
-9. Mark Phase 10 `[x]` in PROJECT_STATUS.md and update HANDOFF.md
+4. Mark Phase 11 `[x]` in PROJECT_STATUS.md and update HANDOFF.md
 
 ## Do Not Do Yet
 
@@ -70,7 +64,6 @@ names and tag names are included in the search index.
 - Do not add tests
 - Do not add Stripe
 - Do not add AI/RAG
-- Active Storage image polish is Phase 11
 - Email setup docs are Phase 12
 - PaperTrail audit is Phase 13
 - Pagy pagination is Phase 14

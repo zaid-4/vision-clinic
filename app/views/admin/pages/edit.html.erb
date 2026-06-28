@@ -1,0 +1,13 @@
+<% content_for :title, "Edit: #{@page.title}" %>
+
+<div class="d-flex align-items-center gap-2 mb-4">
+  <%= link_to "Pages", admin_pages_path, class: "text-muted text-decoration-none" %>
+  <span class="text-muted">/</span>
+  <%= link_to @page.title, admin_page_path(@page), class: "text-muted text-decoration-none" %>
+  <span class="text-muted">/</span>
+  <span class="fw-semibold">Edit</span>
+</div>
+
+<h4 class="fw-bold mb-4">Edit Page</h4>
+
+<%= render "form", page: @page %>

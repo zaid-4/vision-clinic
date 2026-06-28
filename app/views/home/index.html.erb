@@ -1,10 +1,90 @@
-<div class="container py-5">
-  <div class="text-center py-5">
-    <h1 class="display-4 fw-bold">Vision Clinic</h1>
-    <p class="lead text-muted">Professional eye care you can trust.</p>
-    <div class="mt-4">
-      <%= link_to "Book an Appointment", new_user_registration_path, class: "btn btn-primary btn-lg me-2" %>
-      <%= link_to "Our Doctors", "#", class: "btn btn-outline-secondary btn-lg" %>
+<% content_for :title, @settings["clinic_name"] %>
+
+<%# Hero %>
+<section class="bg-primary text-white py-5">
+  <div class="container py-4 text-center">
+    <h1 class="display-4 fw-bold mb-3"><%= @settings["clinic_name"] %></h1>
+    <p class="lead mb-4"><%= @settings["tagline"] %></p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <%= link_to "Book an Appointment", new_user_registration_path, class: "btn btn-light btn-lg px-4" %>
+      <% services_page = @pages.find { |p| p.title == "Services" } %>
+      <% if services_page %>
+        <%= link_to "Our Services", page_path(services_page.slug), class: "btn btn-outline-light btn-lg px-4" %>
+      <% end %>
     </div>
   </div>
-</div>
+</section>
+
+<%# Info bar %>
+<section class="bg-light border-bottom py-3">
+  <div class="container">
+    <div class="row text-center g-3">
+      <% if @settings["phone"].present? %>
+        <div class="col-md-4">
+          <i class="bi bi-telephone text-primary me-1"></i>
+          <strong><%= @settings["phone"] %></strong>
+        </div>
+      <% end %>
+      <% if @settings["working_hours"].present? %>
+        <div class="col-md-4">
+          <i class="bi bi-clock text-primary me-1"></i>
+          <%= @settings["working_hours"] %>
+        </div>
+      <% end %>
+      <% if @settings["address"].present? %>
+        <div class="col-md-4">
+          <i class="bi bi-geo-alt text-primary me-1"></i>
+          <%= @settings["address"] %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<%# CMS Pages nav %>
+<% if @pages.any? %>
+  <section class="py-5">
+    <div class="container">
+      <div class="row g-4 justify-content-center">
+        <% @pages.each do |page| %>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 text-center p-4">
+              <h5 class="fw-bold"><%= page.title %></h5>
+              <%= link_to "Learn more →", page_path(page.slug), class: "btn btn-outline-primary btn-sm mt-2" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+<% end %>
+
+<%# Recent blog posts %>
+<% if @recent_posts.any? %>
+  <section class="bg-light py-5">
+    <div class="container">
+      <h2 class="fw-bold mb-4 text-center">Latest from Our Blog</h2>
+      <div class="row g-4">
+        <% @recent_posts.each do |post| %>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <% if post.blog_category %>
+                  <span class="badge bg-primary-subtle text-primary mb-2"><%= post.blog_category.name %></span>
+                <% end %>
+                <h5 class="card-title fw-semibold"><%= post.title %></h5>
+                <p class="card-text text-muted small"><%= post.excerpt %></p>
+              </div>
+              <div class="card-footer bg-transparent border-0">
+                <%= link_to "Read more →", blog_post_path(post.slug), class: "btn btn-sm btn-outline-primary" %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <div class="text-center mt-4">
+        <%= link_to "View all posts", blog_posts_path, class: "btn btn-outline-secondary" %>
+      </div>
+    </div>
+  </section>
+<% end %>

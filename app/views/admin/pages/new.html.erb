@@ -1,0 +1,11 @@
+<% content_for :title, "New Page" %>
+
+<div class="d-flex align-items-center gap-2 mb-4">
+  <%= link_to "Pages", admin_pages_path, class: "text-muted text-decoration-none" %>
+  <span class="text-muted">/</span>
+  <span class="fw-semibold">New Page</span>
+</div>
+
+<h4 class="fw-bold mb-4">New Page</h4>
+
+<%= render "form", page: @page %>

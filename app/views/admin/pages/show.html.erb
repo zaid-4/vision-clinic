@@ -1,0 +1,37 @@
+<% content_for :title, @page.title %>
+
+<div class="d-flex align-items-center gap-2 mb-4">
+  <%= link_to "Pages", admin_pages_path, class: "text-muted text-decoration-none" %>
+  <span class="text-muted">/</span>
+  <span class="fw-semibold"><%= @page.title %></span>
+</div>
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <h4 class="fw-bold mb-1"><%= @page.title %></h4>
+    <div class="text-muted small font-monospace">/<%= @page.slug %></div>
+  </div>
+  <div class="d-flex gap-2">
+    <% if @page.published? %>
+      <%= link_to "View Live", page_path(@page.slug), class: "btn btn-sm btn-outline-success", target: "_blank" %>
+    <% end %>
+    <%= link_to "Edit", edit_admin_page_path(@page), class: "btn btn-sm btn-outline-secondary" %>
+    <%= button_to "Delete", admin_page_path(@page), method: :delete,
+        class: "btn btn-sm btn-outline-danger",
+        form: { data: { turbo_confirm: "Delete \"#{@page.title}\"?" } } %>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body">
+    <div class="mb-3 d-flex align-items-center gap-2">
+      <span class="fw-semibold">Status:</span>
+      <span class="badge bg-<%= @page.published? ? 'success' : 'secondary' %>">
+        <%= @page.published? ? "Published" : "Draft" %>
+      </span>
+    </div>
+    <div class="trix-content border-top pt-3">
+      <%= @page.body %>
+    </div>
+  </div>
+</div>

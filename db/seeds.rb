@@ -147,6 +147,46 @@ puts "Seeding medicines..."
 end
 puts "  #{Medicine.count} medicines seeded"
 
+puts "Seeding site settings..."
+{
+  "clinic_name"   => "Vision Clinic",
+  "tagline"       => "Clear Vision, Compassionate Care",
+  "address"       => "123 Main Street, Lahore, Pakistan",
+  "phone"         => "+92-42-1234567",
+  "email"         => "info@visionclinic.com",
+  "working_hours" => "Mon–Sat: 9am – 6pm",
+  "facebook_url"  => "",
+  "instagram_url" => ""
+}.each do |key, value|
+  SiteSetting.find_or_create_by!(key: key) { |s| s.value = value }
+end
+puts "  #{SiteSetting.count} settings seeded"
+
+puts "Seeding CMS pages..."
+[
+  {
+    title: "About Us",
+    body: "<h2>About Vision Clinic</h2><p>Vision Clinic is a leading ophthalmology practice dedicated to providing comprehensive eye care services. Our team of experienced doctors uses the latest technology to diagnose and treat a wide range of eye conditions.</p><p>We are committed to delivering personalized, compassionate care to every patient.</p>",
+    published: true
+  },
+  {
+    title: "Services",
+    body: "<h2>Our Services</h2><ul><li><strong>Comprehensive Eye Exams</strong> – Full diagnostic evaluations for all ages</li><li><strong>Prescription Glasses &amp; Contacts</strong> – Wide selection and expert fitting</li><li><strong>Cataract Surgery</strong> – Advanced surgical treatment</li><li><strong>Glaucoma Management</strong> – Early detection and ongoing care</li><li><strong>Diabetic Eye Care</strong> – Specialized monitoring and treatment</li><li><strong>Pediatric Eye Care</strong> – Gentle care for children's vision needs</li></ul>",
+    published: true
+  },
+  {
+    title: "Contact",
+    body: "<h2>Contact Us</h2><p>We'd love to hear from you. Please reach out using any of the methods below:</p><p><strong>Phone:</strong> +92-42-1234567<br><strong>Email:</strong> info@visionclinic.com<br><strong>Address:</strong> 123 Main Street, Lahore, Pakistan</p><p>Walk-ins welcome during working hours.</p>",
+    published: true
+  }
+].each do |attrs|
+  Page.find_or_create_by!(title: attrs[:title]) do |p|
+    p.body      = attrs[:body]
+    p.published = attrs[:published]
+  end
+end
+puts "  #{Page.count} pages seeded"
+
 puts ""
 puts "Seeding complete!"
 puts ""

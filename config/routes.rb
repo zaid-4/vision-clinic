@@ -6,8 +6,9 @@ Rails.application.routes.draw do
   devise_for :users
 
   resources :blog_posts, only: [ :index, :show ], param: :slug
-  get "blog/search", to: "blog_search#index", as: :blog_search
-  get "blog/category/:slug", to: "blog_posts#index", as: :blog_category
+  get "blog/search",          to: "blog_search#index",  as: :blog_search
+  get "blog/category/:slug",  to: "blog_posts#index",   as: :blog_category
+  resources :pages,           only: [ :show ],           param: :slug
 
   namespace :admin do
     resource :dashboard, only: [ :show ]
@@ -40,8 +41,7 @@ Rails.application.routes.draw do
     resources :blog_categories
     resources :blog_tags
     resources :pages
-    resources :page_sections
-    resources :site_settings
+    resource  :site_settings, only: [:show, :update]
   end
 
   namespace :doctor do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_28_072603) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_28_080023) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -181,6 +181,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_28_072603) do
     t.index ["name"], name: "index_medicines_on_name"
   end
 
+  create_table "pages", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.boolean "published", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_pages_on_slug", unique: true
+  end
+
   create_table "patient_profiles", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "patient_number"
@@ -254,6 +263,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_28_072603) do
     t.index ["dispensed_by_id"], name: "index_prescriptions_on_dispensed_by_id"
     t.index ["doctor_profile_id"], name: "index_prescriptions_on_doctor_profile_id"
     t.index ["patient_profile_id"], name: "index_prescriptions_on_patient_profile_id"
+  end
+
+  create_table "site_settings", force: :cascade do |t|
+    t.string "key", null: false
+    t.text "value"
+    t.string "setting_type", default: "string", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_site_settings_on_key", unique: true
   end
 
   create_table "users", force: :cascade do |t|

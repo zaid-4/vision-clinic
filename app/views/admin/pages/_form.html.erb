@@ -1,0 +1,36 @@
+<%= form_with model: [:admin, page], class: "needs-validation" do |f| %>
+  <% if page.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% page.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <div class="mb-3">
+        <%= f.label :title, class: "form-label fw-semibold" %>
+        <%= f.text_field :title, class: "form-control #{'is-invalid' if page.errors[:title].any?}" %>
+        <div class="invalid-feedback"><%= page.errors[:title].first %></div>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :body, class: "form-label fw-semibold" %>
+        <%= f.rich_text_area :body %>
+      </div>
+
+      <div class="form-check form-switch">
+        <%= f.check_box :published, class: "form-check-input", role: "switch", id: "page_published" %>
+        <%= f.label :published, "Published (visible to public)", class: "form-check-label" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", admin_pages_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

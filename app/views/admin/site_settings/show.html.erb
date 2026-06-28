@@ -1,0 +1,53 @@
+<% content_for :title, "Site Settings" %>
+
+<h4 class="fw-bold mb-4">Site Settings</h4>
+
+<%= form_with url: admin_site_settings_path, method: :patch do |f| %>
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent fw-semibold">Clinic Information</div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label">Clinic Name</label>
+        <input type="text" name="settings[clinic_name]" value="<%= @settings['clinic_name'] %>" class="form-control">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Tagline</label>
+        <input type="text" name="settings[tagline]" value="<%= @settings['tagline'] %>" class="form-control">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Address</label>
+        <textarea name="settings[address]" class="form-control" rows="2"><%= @settings['address'] %></textarea>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Phone</label>
+          <input type="text" name="settings[phone]" value="<%= @settings['phone'] %>" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email</label>
+          <input type="email" name="settings[email]" value="<%= @settings['email'] %>" class="form-control">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent fw-semibold">Hours &amp; Social</div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label">Working Hours</label>
+        <input type="text" name="settings[working_hours]" value="<%= @settings['working_hours'] %>" class="form-control">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Facebook URL</label>
+        <input type="url" name="settings[facebook_url]" value="<%= @settings['facebook_url'] %>" class="form-control" placeholder="https://facebook.com/...">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Instagram URL</label>
+        <input type="url" name="settings[instagram_url]" value="<%= @settings['instagram_url'] %>" class="form-control" placeholder="https://instagram.com/...">
+      </div>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save Settings</button>
+<% end %>
