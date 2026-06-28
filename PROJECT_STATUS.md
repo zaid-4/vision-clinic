@@ -29,7 +29,7 @@ Phase 10 - Public CMS pages/sections/settings (next up)
 - [x] Phase 8 - Blogs, categories, tags, publishing workflow
 - [x] Phase 9 - Blog search with pg_search
 - [x] Phase 10 - Public CMS pages/sections/settings
-- [ ] Phase 11 - Active Storage uploads and Action Text polish
+- [x] Phase 11 - Active Storage uploads and Action Text polish
 - [ ] Phase 12 - Email setup and documentation
 - [ ] Phase 13 - Audit logging and security hardening
 - [ ] Phase 14 - UI polish and manual QA
@@ -182,15 +182,33 @@ Phase 10 - Public CMS pages/sections/settings (next up)
 - Home page updated to use SiteSettings and display recent blog posts + page links
 - Seeds: 8 site settings + 3 CMS pages (About Us, Services, Contact)
 
+## Completed In Phase 11 (Active Storage & Action Text Polish)
+
+**Phase 11 — Active Storage Uploads & Action Text Polish:**
+- `BlogPost` gains `has_one_attached :cover_image`; admin form has file field with preview
+- Cover image displayed as card-top in public blog index (220px tall)
+- Cover image displayed as full-width hero in public blog post show (max 400px)
+- Cover image thumbnail in admin blog post show card
+- `cover_image` added to `Admin::BlogPostsController` permitted params
+- Doctor profile form already had `profile_image` file field (Phase 3); confirmed working
+- Doctor dashboard profile card now conditionally shows profile image (falls back to initial)
+- Doctor dashboard stats: Pending Rx + My Blog Posts now show real counts (were "—" placeholders)
+- `trix-content` class verified on all Action Text render sites (blog show, admin blog show,
+  patient records, CMS page show, admin page show)
+
 ## Current Phase
 
-Phase 10 complete. Next: Phase 11 (Active Storage uploads and Action Text polish).
+Phase 11 complete. Next: Phase 12 (Email setup documentation).
 
 ## Next Recommended Task
 
-**Phase 11 — Active Storage Uploads & Action Text Polish:**
-- Doctor profile image upload (already wired in model, add UI)
-- Blog post cover image (has_one_attached :cover_image in BlogPost)
-- Show cover image in public blog index and post show
-- Action Text image insertion works by default; verify in blog and patient records
-- Admin: add image management to doctor profiles and blog posts
+**Phase 12 — Email Setup & Documentation:**
+- Add ActionMailer configuration block in `config/environments/production.rb` using ENV vars:
+  `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_DOMAIN`
+- Add `config/environments/development.rb` letter_opener or mailcatcher config
+- Create `app/mailers/application_mailer.rb` default layout
+- Create `AppointmentMailer`: confirmation email to patient on booking; reminder scaffold
+- Create `app/views/appointment_mailer/confirmation.html.erb`
+- Wire `AppointmentMailer.confirmation(appointment).deliver_later` in
+  `Reception::AppointmentsController#create`
+- Document `.env.example` with all required SMTP keys (no hardcoded credentials)

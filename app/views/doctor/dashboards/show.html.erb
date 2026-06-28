@@ -13,9 +13,13 @@
   <div class="row g-3 mb-4">
     <div class="col-md-4">
       <div class="card border-0 shadow-sm text-center p-3">
-        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold mx-auto mb-3" style="width:80px;height:80px;font-size:1.5rem">
-          <%= current_user.name.first.upcase %>
-        </div>
+        <% if @profile.profile_image.attached? %>
+          <%= image_tag @profile.profile_image, class: "rounded-circle mx-auto mb-3", style: "width:80px;height:80px;object-fit:cover" %>
+        <% else %>
+          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold mx-auto mb-3" style="width:80px;height:80px;font-size:1.5rem">
+            <%= current_user.name.first.upcase %>
+          </div>
+        <% end %>
         <h6 class="fw-bold mb-0"><%= @profile.display_name %></h6>
         <p class="text-muted small mb-1"><%= @profile.specialization %></p>
         <p class="text-muted small mb-0"><%= @profile.qualification %></p>
@@ -40,8 +44,8 @@
           <div class="card border-0 shadow-sm">
             <div class="card-body text-center">
               <p class="text-muted small mb-1">Pending Rx</p>
-              <h3 class="fw-bold mb-0">—</h3>
-              <small class="text-muted">Phase 6</small>
+              <h3 class="fw-bold mb-0"><%= @pending_rx %></h3>
+              <%= link_to "View all", doctor_prescriptions_path, class: "small text-decoration-none" %>
             </div>
           </div>
         </div>
@@ -49,8 +53,8 @@
           <div class="card border-0 shadow-sm">
             <div class="card-body text-center">
               <p class="text-muted small mb-1">My Blog Posts</p>
-              <h3 class="fw-bold mb-0">—</h3>
-              <small class="text-muted">Phase 8</small>
+              <h3 class="fw-bold mb-0"><%= @blog_post_count %></h3>
+              <%= link_to "View all", doctor_blog_posts_path, class: "small text-decoration-none" %>
             </div>
           </div>
         </div>

@@ -3,6 +3,10 @@
 <div class="container py-5">
   <div class="row justify-content-center">
     <div class="col-lg-8">
+      <% if @post.cover_image.attached? %>
+        <%= image_tag @post.cover_image, class: "img-fluid rounded-3 mb-4 w-100", style: "max-height:400px;object-fit:cover" %>
+      <% end %>
+
       <% if @post.blog_category %>
         <%= link_to @post.blog_category.name, blog_category_path(@post.blog_category.slug),
             class: "badge bg-primary-subtle text-primary text-decoration-none mb-3" %>

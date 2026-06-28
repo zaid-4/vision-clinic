@@ -21,6 +21,7 @@ class BlogPost < ApplicationRecord
   has_many :blog_post_tags, dependent: :destroy
   has_many :blog_tags, through: :blog_post_tags
 
+  has_one_attached :cover_image
   has_rich_text :body
 
   enum :status, { draft: 0, published: 1 }

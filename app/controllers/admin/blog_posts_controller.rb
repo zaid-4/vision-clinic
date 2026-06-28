@@ -73,7 +73,7 @@ class Admin::BlogPostsController < Admin::BaseController
 
   def post_params
     params.require(:blog_post).permit(
-      :title, :excerpt, :blog_category_id, :body, :status,
+      :title, :excerpt, :blog_category_id, :body, :status, :cover_image,
       blog_tag_ids: []
     )
   end

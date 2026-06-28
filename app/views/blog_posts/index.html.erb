@@ -28,6 +28,9 @@
       <% else %>
         <% @posts.each do |post| %>
           <div class="card border-0 shadow-sm mb-4">
+            <% if post.cover_image.attached? %>
+              <%= image_tag post.cover_image, class: "card-img-top", style: "height:220px;object-fit:cover" %>
+            <% end %>
             <div class="card-body p-4">
               <% if post.blog_category %>
                 <span class="badge bg-primary-subtle text-primary mb-2"><%= post.blog_category.name %></span>
