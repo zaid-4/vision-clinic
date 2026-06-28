@@ -31,7 +31,7 @@ Phase 10 - Public CMS pages/sections/settings (next up)
 - [x] Phase 10 - Public CMS pages/sections/settings
 - [x] Phase 11 - Active Storage uploads and Action Text polish
 - [x] Phase 12 - Email setup and documentation
-- [ ] Phase 13 - Audit logging and security hardening
+- [x] Phase 13 - Audit logging and security hardening
 - [ ] Phase 14 - UI polish and manual QA
 
 ## Completed In Last Session (Phases 1–3)
@@ -212,17 +212,36 @@ Phase 10 - Public CMS pages/sections/settings (next up)
 - `.env.example` created with all required keys (no values); committed to repo
 - `.gitignore` updated to exclude `.env*` but allow `.env.example`
 
+## Completed In Phase 13 (Audit Logging & Security Hardening)
+
+**Phase 13 — Audit Logging & Security Hardening:**
+- `has_paper_trail` added to: User, Appointment, PatientRecord, Prescription, Invoice, Payment
+- PaperTrail `whodunnit` wired via `set_paper_trail_whodunnit` in ApplicationController
+- `Admin::AuditLogController#index` — last 200 versions, filterable by model type and user
+- `AuditLogPolicy` — admin-only access
+- `GET /admin/audit_log` route added; "Audit Log" link in admin sidebar
+- `rack-attack` gem added; `config/initializers/rack_attack.rb`:
+  - 300 req/5min per IP (global)
+  - 5 login attempts per 20s per IP
+  - 10 login attempts per minute per email address
+  - Custom 429 response body
+- Rack::Attack wired into middleware in `config/application.rb`
+- Devise `:lockable` module added to User; migration adds `failed_attempts` + `locked_at`
+- Devise lockable config: 10 max attempts, unlock after 1 hour (`:time` strategy)
+- CSP enabled in report-only mode (allows Trix/Bootstrap inline scripts without breakage)
+- Fixed broken "Orders" link in pharmacy sidebar (route never existed)
+
 ## Current Phase
 
-Phase 12 complete. Next: Phase 13 (Audit logging with PaperTrail and security hardening).
+Phase 13 complete. Next: Phase 14 (UI polish, Pagy pagination, manual QA).
 
 ## Next Recommended Task
 
-**Phase 13 — Audit Logging & Security Hardening:**
-- Add `has_paper_trail` to key models: User, Appointment, Prescription, Invoice, Payment
-- Admin: versions index/show for audit log browsing (`/admin/audit_log`)
-- Add `rack-attack` gem for rate limiting (login attempts, API endpoints)
-- Set `config.force_ssl = true` in production (already scaffolded, verify it's on)
-- Add `config.session_store` with secure options in production
-- `Content-Security-Policy` headers via `config/initializers/content_security_policy.rb`
-- Verify Devise lockable module is enabled (locks account after N failed logins)
+**Phase 14 — UI Polish & Pagy Pagination:**
+- Add Pagy to admin tables with the most rows (users, appointments, blog posts, versions)
+- Consistent empty-state messages on all index pages
+- Flash message auto-dismiss (Stimulus controller or vanilla JS timeout)
+- Breadcrumb consistency pass on all admin show/edit pages
+- Public blog: add tag cloud to sidebar
+- Mobile sidebar: verify collapse/expand works on small screens
+- Final QA pass: smoke-test all role logins and key workflows

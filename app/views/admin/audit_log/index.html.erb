@@ -1,0 +1,71 @@
+<% content_for :title, "Audit Log" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Audit Log</h4>
+  <span class="text-muted small">Last 200 events</span>
+</div>
+
+<%# Filters %>
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <%= form_with url: admin_audit_log_path, method: :get, local: true, class: "row g-3 align-items-end" do |f| %>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small">Model</label>
+        <%= f.select :item_type,
+            [["All models", ""]] + @item_types.map { |t| [t.humanize, t] },
+            { selected: params[:item_type] },
+            class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small">User</label>
+        <%= f.select :whodunnit,
+            [["All users", ""]] + @users.map { |name, id| [name, id.to_s] },
+            { selected: params[:whodunnit] },
+            class: "form-select form-select-sm" %>
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        <%= link_to "Clear", admin_audit_log_path, class: "btn btn-outline-secondary btn-sm" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>When</th>
+          <th>Event</th>
+          <th>Model</th>
+          <th>Record ID</th>
+          <th>By</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @versions.empty? %>
+          <tr><td colspan="5" class="text-center text-muted py-4">No audit events found.</td></tr>
+        <% end %>
+        <% @versions.each do |v| %>
+          <tr>
+            <td class="text-muted"><%= v.created_at.strftime("%d %b %Y %H:%M") %></td>
+            <td>
+              <span class="badge bg-<%= event_badge_color(v.event) %>"><%= v.event %></span>
+            </td>
+            <td class="font-monospace"><%= v.item_type %></td>
+            <td class="font-monospace text-muted">#<%= v.item_id %></td>
+            <td>
+              <% if v.whodunnit.present? %>
+                <% u = User.find_by(id: v.whodunnit) %>
+                <%= u&.name || "User ##{v.whodunnit}" %>
+              <% else %>
+                <span class="text-muted">System</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -42,6 +42,7 @@ Rails.application.routes.draw do
     resources :blog_tags
     resources :pages
     resource  :site_settings, only: [:show, :update]
+    get "audit_log", to: "audit_log#index", as: :audit_log
   end
 
   namespace :doctor do

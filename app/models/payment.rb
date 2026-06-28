@@ -1,4 +1,5 @@
 class Payment < ApplicationRecord
+  has_paper_trail
   belongs_to :invoice
   belongs_to :recorded_by, class_name: "User"
 

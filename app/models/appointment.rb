@@ -1,4 +1,5 @@
 class Appointment < ApplicationRecord
+  has_paper_trail
   belongs_to :patient_profile
   belongs_to :doctor_profile
   belongs_to :created_by, class_name: "User"

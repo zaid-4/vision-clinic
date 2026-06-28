@@ -1,25 +1,20 @@
-# Be sure to restart your server when you modify this file.
+# Content Security Policy — report-only during MVP so nothing breaks in production
+# while violations are being discovered. Switch to enforcing by removing _report_only.
 
-# Define an application-wide content security policy.
-# See the Securing Rails Applications Guide for more information:
-# https://guides.rubyonrails.org/security.html#content-security-policy-header
+Rails.application.configure do
+  config.content_security_policy do |policy|
+    policy.default_src :self
+    policy.font_src    :self, :data
+    policy.img_src     :self, :data, :blob
+    policy.object_src  :none
+    # 'unsafe-inline' required for Trix (Action Text) and Bootstrap tooltips
+    policy.script_src  :self, :unsafe_inline
+    policy.style_src   :self, :unsafe_inline
+    # Action Cable WebSocket — wss:// in production, ws:// in dev
+    policy.connect_src :self, "ws://localhost:3000", "wss://#{ENV.fetch('APP_HOST', 'localhost')}"
+  end
 
-# Rails.application.configure do
-#   config.content_security_policy do |policy|
-#     policy.default_src :self, :https
-#     policy.font_src    :self, :https, :data
-#     policy.img_src     :self, :https, :data
-#     policy.object_src  :none
-#     policy.script_src  :self, :https
-#     policy.style_src   :self, :https
-#     # Specify URI for violation reports
-#     # policy.report_uri "/csp-violation-report-endpoint"
-#   end
-#
-#   # Generate session nonces for permitted importmap, inline scripts, and inline styles.
-#   config.content_security_policy_nonce_generator = ->(request) { request.session.id.to_s }
-#   config.content_security_policy_nonce_directives = %w(script-src style-src)
-#
-#   # Report violations without enforcing the policy.
-#   # config.content_security_policy_report_only = true
-# end
+  # Report-only: logs violations to the browser console without blocking anything.
+  # Remove this line to enforce the policy once it is verified clean.
+  config.content_security_policy_report_only = true
+end

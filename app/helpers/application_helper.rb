@@ -1,4 +1,10 @@
 module ApplicationHelper
+  EVENT_BADGE_COLORS = { "create" => "success", "update" => "primary", "destroy" => "danger" }.freeze
+
+  def event_badge_color(event)
+    EVENT_BADGE_COLORS.fetch(event.to_s, "secondary")
+  end
+
   def dashboard_path_for(user)
     case user.role
     when "admin"         then admin_dashboard_path
