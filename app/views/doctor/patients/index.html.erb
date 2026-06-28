@@ -1,0 +1,45 @@
+<% content_for :title, "My Patients" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="fw-bold mb-1">My Patients</h1>
+    <p class="text-muted mb-0">Patients you have seen in appointments</p>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <% if @patient_profiles.empty? %>
+      <div class="text-center py-5 text-muted">No patients found.</div>
+    <% else %>
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Patient No.</th>
+            <th>Age / Gender</th>
+            <th>Phone</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @patient_profiles.each do |profile| %>
+            <tr>
+              <td><%= profile.id %></td>
+              <td class="fw-semibold"><%= profile.name %></td>
+              <td><code><%= profile.patient_number %></code></td>
+              <td><%= profile.age %> / <%= profile.gender&.humanize %></td>
+              <td><%= profile.phone %></td>
+              <td class="text-end">
+                <%= link_to "View", doctor_patient_path(profile), class: "btn btn-sm btn-outline-primary" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+</div>
+
+<%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>

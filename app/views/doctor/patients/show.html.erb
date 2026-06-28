@@ -1,0 +1,170 @@
+<% content_for :title, @patient_profile.name %>
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to "Patients", doctor_patients_path %></li>
+    <li class="breadcrumb-item active"><%= @patient_profile.name %></li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-lg-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center pt-4">
+        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3"
+             style="width:72px;height:72px;font-size:1.75rem">
+          <%= @patient_profile.name.first.upcase %>
+        </div>
+        <h5 class="fw-bold mb-0"><%= @patient_profile.name %></h5>
+        <p class="text-muted small mb-2"><code><%= @patient_profile.patient_number %></code></p>
+      </div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted small">Age</span><strong><%= @patient_profile.age || "—" %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted small">Gender</span><strong><%= @patient_profile.gender&.humanize || "—" %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted small">Blood Group</span><strong><%= @patient_profile.blood_group || "—" %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted small">Phone</span><strong class="small"><%= @patient_profile.phone || "—" %></strong>
+        </li>
+      </ul>
+      <div class="card-footer bg-white border-top-0">
+        <%= link_to "New Prescription", new_admin_prescription_path, class: "btn btn-sm btn-primary w-100 mb-1" %>
+        <%= link_to "New Invoice", new_admin_invoice_path, class: "btn btn-sm btn-outline-primary w-100" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-9">
+    <%# Nav tabs for history %>
+    <ul class="nav nav-tabs mb-3" id="patientTabs">
+      <li class="nav-item"><a class="nav-link active" href="#tab-records" data-bs-toggle="tab">Records (<%= @records.size %>)</a></li>
+      <li class="nav-item"><a class="nav-link" href="#tab-appts" data-bs-toggle="tab">Appointments (<%= @appointments.size %>)</a></li>
+      <li class="nav-item"><a class="nav-link" href="#tab-rx" data-bs-toggle="tab">Prescriptions (<%= @prescriptions.size %>)</a></li>
+      <li class="nav-item"><a class="nav-link" href="#tab-inv" data-bs-toggle="tab">Invoices (<%= @invoices.size %>)</a></li>
+    </ul>
+
+    <div class="tab-content">
+      <%# Patient Records %>
+      <div class="tab-pane fade show active" id="tab-records">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+            <span>Clinical Records</span>
+            <%= link_to "Add Record", new_doctor_patient_profile_patient_record_path(@patient_profile), class: "btn btn-sm btn-primary" %>
+          </div>
+          <div class="card-body p-0">
+            <% if @records.empty? %>
+              <p class="text-muted p-3 mb-0">No records yet.</p>
+            <% else %>
+              <table class="table table-sm mb-0">
+                <thead class="table-light"><tr><th>Date</th><th>Visit Type</th><th>Chief Complaint</th><th></th></tr></thead>
+                <tbody>
+                  <% @records.each do |rec| %>
+                    <tr>
+                      <td class="text-muted small"><%= rec.visit_date.strftime("%d %b %Y") %></td>
+                      <td><span class="badge bg-light text-dark border"><%= rec.visit_type&.humanize %></span></td>
+                      <td><%= rec.chief_complaint.to_s.truncate(60) %></td>
+                      <td><%= link_to "View", doctor_patient_profile_patient_record_path(@patient_profile, rec), class: "btn btn-sm btn-outline-secondary" %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <%# Appointments %>
+      <div class="tab-pane fade" id="tab-appts">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold">Recent Appointments</div>
+          <div class="card-body p-0">
+            <% if @appointments.empty? %>
+              <p class="text-muted p-3 mb-0">No appointments found.</p>
+            <% else %>
+              <table class="table table-sm mb-0">
+                <thead class="table-light"><tr><th>Date</th><th>Doctor</th><th>Status</th><th>Reason</th></tr></thead>
+                <tbody>
+                  <% @appointments.each do |appt| %>
+                    <tr>
+                      <td class="text-muted small"><%= appt.scheduled_at.strftime("%d %b %Y %H:%M") %></td>
+                      <td class="small"><%= appt.doctor_profile.display_name %></td>
+                      <td><span class="badge bg-<%= appt.status_color %>"><%= appt.status.humanize %></span></td>
+                      <td class="small"><%= appt.reason.to_s.truncate(50) %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <%# Prescriptions %>
+      <div class="tab-pane fade" id="tab-rx">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold">Prescription History</div>
+          <div class="card-body p-0">
+            <% if @prescriptions.empty? %>
+              <p class="text-muted p-3 mb-0">No prescriptions found.</p>
+            <% else %>
+              <table class="table table-sm mb-0">
+                <thead class="table-light"><tr><th>Date</th><th>Doctor</th><th>Items</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                  <% @prescriptions.each do |rx| %>
+                    <tr>
+                      <td class="text-muted small"><%= rx.created_at.strftime("%d %b %Y") %></td>
+                      <td class="small"><%= rx.doctor_profile.display_name %></td>
+                      <td><%= rx.prescription_items.size %> medicines</td>
+                      <td><span class="badge bg-<%= rx.status_color %>"><%= rx.status.humanize %></span></td>
+                      <td>
+                        <%= link_to "View", admin_prescription_path(rx), class: "btn btn-sm btn-outline-secondary" %>
+                        <%= link_to "Print", print_admin_prescription_path(rx), target: "_blank", class: "btn btn-sm btn-outline-primary" %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <%# Invoices %>
+      <div class="tab-pane fade" id="tab-inv">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white fw-semibold">Invoice History</div>
+          <div class="card-body p-0">
+            <% if @invoices.empty? %>
+              <p class="text-muted p-3 mb-0">No invoices found.</p>
+            <% else %>
+              <table class="table table-sm mb-0">
+                <thead class="table-light"><tr><th>Date</th><th>Total</th><th>Due</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                  <% @invoices.each do |inv| %>
+                    <tr>
+                      <td class="text-muted small"><%= inv.created_at.strftime("%d %b %Y") %></td>
+                      <td>Rs <%= number_with_delimiter(inv.total_rupees.to_i) %></td>
+                      <td class="<%= inv.amount_due > 0 ? 'text-danger' : 'text-success' %>">
+                        Rs <%= number_with_delimiter(inv.amount_due.to_i) %>
+                      </td>
+                      <td><span class="badge bg-<%= inv.status_color %>"><%= inv.status.humanize %></span></td>
+                      <td>
+                        <%= link_to "View", admin_invoice_path(inv), class: "btn btn-sm btn-outline-secondary" %>
+                        <%= link_to "Print", print_admin_invoice_path(inv), target: "_blank", class: "btn btn-sm btn-outline-primary" %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

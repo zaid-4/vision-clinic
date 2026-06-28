@@ -1,90 +1,303 @@
 <% content_for :title, @settings["clinic_name"] %>
 
-<%# Hero %>
-<section class="bg-primary text-white py-5">
-  <div class="container py-4 text-center">
-    <h1 class="display-4 fw-bold mb-3"><%= @settings["clinic_name"] %></h1>
-    <p class="lead mb-4"><%= @settings["tagline"] %></p>
-    <div class="d-flex justify-content-center gap-3 flex-wrap">
-      <%= link_to "Book an Appointment", new_user_registration_path, class: "btn btn-light btn-lg px-4" %>
-      <% services_page = @pages.find { |p| p.title == "Services" } %>
-      <% if services_page %>
-        <%= link_to "Our Services", page_path(services_page.slug), class: "btn btn-outline-light btn-lg px-4" %>
-      <% end %>
+<%# ─── HERO ─────────────────────────────────────────────────────────────── %>
+<section style="background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #1d4ed8 100%); min-height: 600px; position: relative; overflow: hidden;">
+  <%# decorative circles %>
+  <div style="position:absolute;top:-80px;right:-80px;width:400px;height:400px;border-radius:50%;border:1px solid rgba(255,255,255,.06)"></div>
+  <div style="position:absolute;bottom:-120px;left:-60px;width:350px;height:350px;border-radius:50%;border:1px solid rgba(255,255,255,.04)"></div>
+  <div style="position:absolute;top:100px;right:10%;width:200px;height:200px;border-radius:50%;background:rgba(14,165,233,.08)"></div>
+
+  <div class="container py-5 position-relative" style="z-index:1">
+    <div class="row align-items-center min-vh-50" style="min-height:520px">
+      <div class="col-lg-6 text-white">
+        <div class="section-badge mb-3" style="background:rgba(14,165,233,.2);color:#7dd3fc">
+          <i class="bi bi-award-fill me-1"></i> Trusted Eye Care Specialists
+        </div>
+        <h1 class="display-4 fw-bold lh-sm mb-4" style="text-shadow:0 2px 12px rgba(0,0,0,.3)">
+          <%= @settings["clinic_name"] %><br>
+          <span style="color: #7dd3fc">Your Vision, Our Mission</span>
+        </h1>
+        <p class="lead mb-5 text-white" style="opacity:.85;max-width:480px;font-size:1.1rem">
+          <%= @settings["tagline"] %>. Providing comprehensive eye care with cutting-edge technology and compassionate specialists.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <%= link_to new_user_registration_path, class: "btn btn-lg px-5 py-3 fw-semibold rounded-pill",
+              style: "background:#0ea5e9;color:#fff;border:none" do %>
+            <i class="bi bi-calendar-check me-2"></i>Book Appointment
+          <% end %>
+          <% services_page = @pages.find { |p| p.title.downcase.include?("service") } %>
+          <% if services_page %>
+            <%= link_to page_path(services_page.slug), class: "btn btn-lg px-5 py-3 fw-semibold rounded-pill",
+                style: "background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4)" do %>
+              Our Services <i class="bi bi-arrow-right ms-1"></i>
+            <% end %>
+          <% end %>
+        </div>
+        <div class="mt-5 d-flex gap-4 flex-wrap">
+          <div class="text-center">
+            <div class="fw-bold fs-4 mb-0" style="color:#7dd3fc"><%= @patient_count %>+</div>
+            <div class="small" style="opacity:.7">Patients Served</div>
+          </div>
+          <div style="border-left:1px solid rgba(255,255,255,.15)" class="ps-4 text-center">
+            <div class="fw-bold fs-4 mb-0" style="color:#7dd3fc"><%= @doctor_count %></div>
+            <div class="small" style="opacity:.7">Specialist Doctors</div>
+          </div>
+          <div style="border-left:1px solid rgba(255,255,255,.15)" class="ps-4 text-center">
+            <div class="fw-bold fs-4 mb-0" style="color:#7dd3fc"><%= @appointment_count %>+</div>
+            <div class="small" style="opacity:.7">Appointments</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center align-items-center">
+        <div style="width:360px;height:360px;border-radius:50%;background:rgba(14,165,233,.15);
+                    border:2px solid rgba(14,165,233,.3);display:flex;align-items:center;justify-content:center;
+                    box-shadow:0 0 60px rgba(14,165,233,.2)">
+          <div style="width:280px;height:280px;border-radius:50%;background:rgba(14,165,233,.2);
+                      border:2px solid rgba(14,165,233,.4);display:flex;align-items:center;justify-content:center">
+            <i class="bi bi-eye-fill text-white" style="font-size:8rem;opacity:.9"></i>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<%# Info bar %>
-<section class="bg-light border-bottom py-3">
+<%# ─── QUICK INFO BAR ────────────────────────────────────────────────────── %>
+<section class="bg-white border-bottom shadow-sm">
   <div class="container">
-    <div class="row text-center g-3">
-      <% if @settings["phone"].present? %>
-        <div class="col-md-4">
-          <i class="bi bi-telephone text-primary me-1"></i>
-          <strong><%= @settings["phone"] %></strong>
+    <div class="row divide-x text-center g-0">
+      <div class="col-md-4 p-4 border-end">
+        <i class="bi bi-telephone-fill fs-4 mb-2 d-block" style="color:#1d4ed8"></i>
+        <div class="fw-semibold"><%= @settings["phone"] %></div>
+        <div class="text-muted small">Call Us Anytime</div>
+      </div>
+      <div class="col-md-4 p-4 border-end">
+        <i class="bi bi-clock-fill fs-4 mb-2 d-block" style="color:#1d4ed8"></i>
+        <div class="fw-semibold"><%= @settings["working_hours"] %></div>
+        <div class="text-muted small">Working Hours</div>
+      </div>
+      <div class="col-md-4 p-4">
+        <i class="bi bi-geo-alt-fill fs-4 mb-2 d-block" style="color:#1d4ed8"></i>
+        <div class="fw-semibold"><%= @settings["address"] %></div>
+        <div class="text-muted small">Our Location</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%# ─── SERVICES (dynamic) ──────────────────────────────────────────────── %>
+<section class="py-6 bg-white" style="padding:5rem 0">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-badge">What We Offer</div>
+      <h2 class="fw-bold fs-1 mb-3">Comprehensive Eye Care Services</h2>
+      <p class="text-muted mx-auto" style="max-width:540px">From routine eye exams to complex surgical procedures, we provide the full spectrum of ophthalmic care under one roof.</p>
+    </div>
+    <div class="row g-4">
+      <% @services.each do |svc| %>
+        <div class="col-lg-4 col-md-6">
+          <div class="p-4 rounded-3 border h-100 d-flex flex-column"
+               style="border-color:#e2e8f0!important;transition:box-shadow .2s,transform .2s"
+               onmouseover="this.style.boxShadow='0 8px 30px rgba(0,0,0,.1)';this.style.transform='translateY(-4px)'"
+               onmouseout="this.style.boxShadow='';this.style.transform=''">
+            <% if svc.image.attached? %>
+              <%= image_tag svc.image, class: "rounded-3 mb-3 w-100",
+                    style: "height:140px;object-fit:cover" %>
+            <% else %>
+              <div class="service-icon">
+                <i class="bi <%= svc.icon %>"></i>
+              </div>
+            <% end %>
+            <h5 class="fw-bold mb-2"><%= svc.title %></h5>
+            <p class="text-muted small mb-3 flex-grow-1"><%= svc.description.to_s.truncate(110) %></p>
+            <%= link_to service_path(svc.slug),
+                        class: "text-decoration-none fw-semibold small", style: "color:#1d4ed8" do %>
+              Learn more <i class="bi bi-arrow-right"></i>
+            <% end %>
+          </div>
         </div>
       <% end %>
-      <% if @settings["working_hours"].present? %>
-        <div class="col-md-4">
-          <i class="bi bi-clock text-primary me-1"></i>
-          <%= @settings["working_hours"] %>
+    </div>
+    <div class="text-center mt-5">
+      <%= link_to "View All Services", services_path,
+                  class: "btn btn-outline-primary rounded-pill px-4" %>
+    </div>
+  </div>
+</section>
+
+<%# ─── WHY CHOOSE US ─────────────────────────────────────────────────────── %>
+<section style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); padding: 5rem 0">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="section-badge">Why Choose Us</div>
+        <h2 class="fw-bold fs-1 mb-4">Excellence in Eye Care for Every Patient</h2>
+        <p class="text-muted mb-4 lh-lg">
+          At <%= @settings["clinic_name"] %>, we combine the latest technology with genuine compassion. Our board-certified ophthalmologists take time to understand your unique needs and deliver personalized care that makes a real difference.
+        </p>
+        <div class="row g-3 mb-4">
+          <% [
+            ["bi-patch-check-fill", "Experienced Specialists", "Board-certified ophthalmologists with years of clinical expertise"],
+            ["bi-gear-wide-connected", "Advanced Technology", "Latest diagnostic and surgical equipment for precise care"],
+            ["bi-heart-pulse-fill", "Patient-First Approach", "Compassionate care tailored to each patient's unique needs"],
+            ["bi-shield-check", "Proven Results", "Thousands of successful treatments and satisfied patients"],
+          ].each do |icon, title, desc| %>
+            <div class="col-12">
+              <div class="d-flex gap-3 align-items-start">
+                <div class="flex-shrink-0 rounded-2 d-flex align-items-center justify-content-center"
+                     style="width:40px;height:40px;background:#dbeafe">
+                  <i class="bi <%= icon %>" style="color:#1d4ed8"></i>
+                </div>
+                <div>
+                  <div class="fw-semibold mb-1"><%= title %></div>
+                  <div class="text-muted small"><%= desc %></div>
+                </div>
+              </div>
+            </div>
+          <% end %>
         </div>
-      <% end %>
-      <% if @settings["address"].present? %>
-        <div class="col-md-4">
-          <i class="bi bi-geo-alt text-primary me-1"></i>
-          <%= @settings["address"] %>
+        <% about_page = @pages.find { |p| p.title.downcase.include?("about") } %>
+        <% if about_page %>
+          <%= link_to "Learn about us <i class='bi bi-arrow-right'></i>".html_safe, page_path(about_page.slug),
+                      class: "btn btn-vc btn-lg px-4 rounded-pill" %>
+        <% end %>
+      </div>
+      <div class="col-lg-6">
+        <div class="row g-4">
+          <div class="col-6">
+            <div class="p-4 rounded-3 text-center shadow-sm bg-white">
+              <div class="stat-number"><%= @patient_count %>+</div>
+              <div class="text-muted small mt-1">Happy Patients</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-4 rounded-3 text-center shadow-sm" style="background:#1d4ed8;color:#fff;margin-top:24px">
+              <div style="font-size:2.5rem;font-weight:800;line-height:1;color:#7dd3fc"><%= @doctor_count %></div>
+              <div class="small mt-1 opacity-75">Expert Doctors</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-4 rounded-3 text-center shadow-sm" style="background:#0f172a;color:#fff;margin-top:-12px">
+              <div style="font-size:2.5rem;font-weight:800;line-height:1;color:#7dd3fc"><%= @appointment_count %>+</div>
+              <div class="small mt-1 opacity-75">Appointments</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-4 rounded-3 text-center shadow-sm bg-white">
+              <div class="stat-number">98%</div>
+              <div class="text-muted small mt-1">Satisfaction Rate</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%# ─── OUR DOCTORS ───────────────────────────────────────────────────────── %>
+<% if @doctor_profiles.any? %>
+<section class="bg-white" style="padding:5rem 0">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-badge">Our Team</div>
+      <h2 class="fw-bold fs-1 mb-3">Meet Our Specialists</h2>
+      <p class="text-muted mx-auto" style="max-width:500px">Our highly qualified ophthalmologists bring years of expertise and a passion for restoring and protecting vision.</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+      <% @doctor_profiles.each do |profile| %>
+        <div class="col-lg-3 col-md-6">
+          <div class="card border-0 shadow-sm doctor-card text-center p-4">
+            <% if profile.profile_image.attached? %>
+              <%= image_tag profile.profile_image,
+                  class: "rounded-circle mx-auto d-block mb-3",
+                  style: "width:96px;height:96px;object-fit:cover;border:3px solid #dbeafe" %>
+            <% else %>
+              <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center fw-bold text-white"
+                   style="width:96px;height:96px;font-size:2rem;background:linear-gradient(135deg,#1d4ed8,#0ea5e9)">
+                <%= profile.user.name.first.upcase %>
+              </div>
+            <% end %>
+            <h5 class="fw-bold mb-1 card-title"><%= profile.display_name %></h5>
+            <p class="text-muted small mb-2"><%= profile.specialization %></p>
+            <% if profile.qualification.present? %>
+              <p class="text-muted" style="font-size:.78rem"><%= profile.qualification %></p>
+            <% end %>
+          </div>
         </div>
       <% end %>
     </div>
   </div>
 </section>
-
-<%# CMS Pages nav %>
-<% if @pages.any? %>
-  <section class="py-5">
-    <div class="container">
-      <div class="row g-4 justify-content-center">
-        <% @pages.each do |page| %>
-          <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100 text-center p-4">
-              <h5 class="fw-bold"><%= page.title %></h5>
-              <%= link_to "Learn more →", page_path(page.slug), class: "btn btn-outline-primary btn-sm mt-2" %>
-            </div>
-          </div>
-        <% end %>
-      </div>
-    </div>
-  </section>
 <% end %>
 
-<%# Recent blog posts %>
+<%# ─── BLOG ──────────────────────────────────────────────────────────────── %>
 <% if @recent_posts.any? %>
-  <section class="bg-light py-5">
-    <div class="container">
-      <h2 class="fw-bold mb-4 text-center">Latest from Our Blog</h2>
-      <div class="row g-4">
-        <% @recent_posts.each do |post| %>
-          <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-              <div class="card-body">
-                <% if post.blog_category %>
-                  <span class="badge bg-primary-subtle text-primary mb-2"><%= post.blog_category.name %></span>
-                <% end %>
-                <h5 class="card-title fw-semibold"><%= post.title %></h5>
-                <p class="card-text text-muted small"><%= post.excerpt %></p>
+<section style="background:#f8fafc;padding:5rem 0">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+      <div>
+        <div class="section-badge">Eye Care Blog</div>
+        <h2 class="fw-bold fs-1 mb-0">Latest Health Insights</h2>
+      </div>
+      <%= link_to "View all posts <i class='bi bi-arrow-right'></i>".html_safe, blog_posts_path,
+                  class: "btn btn-outline-primary btn-lg rounded-pill d-none d-md-block" %>
+    </div>
+    <div class="row g-4">
+      <% @recent_posts.each do |post| %>
+        <div class="col-lg-4">
+          <div class="card border-0 shadow-sm h-100 overflow-hidden">
+            <% if post.cover_image.attached? %>
+              <%= image_tag post.cover_image, class: "card-img-top", style: "height:200px;object-fit:cover" %>
+            <% else %>
+              <div class="d-flex align-items-center justify-content-center" style="height:160px;background:linear-gradient(135deg,#dbeafe,#bfdbfe)">
+                <i class="bi bi-newspaper" style="font-size:2.5rem;color:#1d4ed8;opacity:.5"></i>
               </div>
-              <div class="card-footer bg-transparent border-0">
-                <%= link_to "Read more →", blog_post_path(post.slug), class: "btn btn-sm btn-outline-primary" %>
+            <% end %>
+            <div class="card-body p-4">
+              <% if post.blog_category %>
+                <span class="badge mb-2 rounded-pill" style="background:#dbeafe;color:#1d4ed8"><%= post.blog_category.name %></span>
+              <% end %>
+              <h5 class="fw-bold mb-2 lh-base">
+                <%= link_to post.title, blog_post_path(post.slug), class: "text-decoration-none text-dark stretched-link" %>
+              </h5>
+              <% if post.excerpt.present? %>
+                <p class="text-muted small mb-3"><%= post.excerpt.truncate(100) %></p>
+              <% end %>
+              <div class="text-muted" style="font-size:.8rem">
+                <i class="bi bi-person me-1"></i><%= post.author.name %>
+                <span class="mx-2">·</span>
+                <i class="bi bi-calendar3 me-1"></i><%= post.published_at.strftime("%b %d, %Y") %>
               </div>
             </div>
           </div>
-        <% end %>
-      </div>
-      <div class="text-center mt-4">
-        <%= link_to "View all posts", blog_posts_path, class: "btn btn-outline-secondary" %>
-      </div>
+        </div>
+      <% end %>
     </div>
-  </section>
+    <div class="text-center mt-4 d-md-none">
+      <%= link_to "View all posts", blog_posts_path, class: "btn btn-outline-primary rounded-pill" %>
+    </div>
+  </div>
+</section>
 <% end %>
+
+<%# ─── CTA BANNER ────────────────────────────────────────────────────────── %>
+<section style="background:linear-gradient(135deg,#1d4ed8 0%,#0ea5e9 100%);padding:5rem 0">
+  <div class="container text-center text-white">
+    <i class="bi bi-calendar2-heart-fill" style="font-size:3rem;opacity:.85;margin-bottom:1rem;display:block"></i>
+    <h2 class="fw-bold fs-1 mb-3">Ready to See Clearly?</h2>
+    <p class="lead mb-5 mx-auto" style="max-width:540px;opacity:.9">
+      Schedule your eye examination today and take the first step toward better vision. Our team is here to help.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <%= link_to "Book an Appointment", new_user_registration_path,
+                  class: "btn btn-light btn-lg px-5 py-3 fw-semibold rounded-pill", style: "color:#1d4ed8" %>
+      <% contact_page = @pages.find { |p| p.title.downcase.include?("contact") } %>
+      <% if contact_page %>
+        <%= link_to "Contact Us", page_path(contact_page.slug),
+                    class: "btn btn-lg px-5 py-3 fw-semibold rounded-pill",
+                    style: "border:2px solid rgba(255,255,255,.7);color:#fff;background:transparent" %>
+      <% end %>
+    </div>
+  </div>
+</section>

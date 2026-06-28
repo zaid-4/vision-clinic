@@ -1,0 +1,112 @@
+<% content_for :title, @patient_profile.name %>
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to "Patients", reception_patients_path %></li>
+    <li class="breadcrumb-item active"><%= @patient_profile.name %></li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center pt-4">
+        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3"
+             style="width:72px;height:72px;font-size:1.75rem">
+          <%= @patient_profile.name.first.upcase %>
+        </div>
+        <h5 class="fw-bold mb-0"><%= @patient_profile.name %></h5>
+        <p class="text-muted small"><code><%= @patient_profile.patient_number %></code></p>
+        <div class="d-flex gap-2 justify-content-center mt-2">
+          <%= link_to "Edit", edit_reception_patient_path(@patient_profile), class: "btn btn-sm btn-outline-secondary" %>
+          <%= link_to "New Appointment", new_reception_appointment_path(patient_profile_id: @patient_profile.id), class: "btn btn-sm btn-primary" %>
+        </div>
+      </div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">DOB</span>
+          <strong><%= @patient_profile.date_of_birth&.strftime("%d %b %Y") || "—" %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Age</span><strong><%= @patient_profile.age || "—" %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Gender</span><strong><%= @patient_profile.gender&.humanize || "—" %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Blood Group</span><strong><%= @patient_profile.blood_group || "—" %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Phone</span><strong><%= @patient_profile.phone || "—" %></strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Email</span><strong><%= @patient_profile.email %></strong>
+        </li>
+      </ul>
+      <% if @patient_profile.address.present? %>
+        <div class="card-body border-top">
+          <p class="small text-muted mb-1">Address</p>
+          <p class="mb-0 small"><%= @patient_profile.address %></p>
+        </div>
+      <% end %>
+      <% if @patient_profile.emergency_contact_name.present? %>
+        <div class="card-body border-top">
+          <p class="small text-muted mb-1">Emergency Contact</p>
+          <p class="mb-0 small fw-semibold"><%= @patient_profile.emergency_contact_name %></p>
+          <p class="mb-0 small"><%= @patient_profile.emergency_contact_phone %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Recent Appointments</div>
+      <div class="card-body p-0">
+        <% if @appointments.empty? %>
+          <p class="text-muted p-3 mb-0">No appointments.</p>
+        <% else %>
+          <table class="table table-sm mb-0">
+            <thead class="table-light">
+              <tr><th>Date</th><th>Doctor</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <% @appointments.each do |appt| %>
+                <tr>
+                  <td><%= appt.scheduled_at.strftime("%d %b %Y %H:%M") %></td>
+                  <td><%= appt.doctor_profile.display_name %></td>
+                  <td><span class="badge bg-secondary text-capitalize"><%= appt.status.humanize %></span></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Recent Invoices</div>
+      <div class="card-body p-0">
+        <% if @invoices.empty? %>
+          <p class="text-muted p-3 mb-0">No invoices.</p>
+        <% else %>
+          <table class="table table-sm mb-0">
+            <thead class="table-light">
+              <tr><th>Invoice #</th><th>Date</th><th>Total</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <% @invoices.each do |inv| %>
+                <tr>
+                  <td><code><%= inv.invoice_number %></code></td>
+                  <td><%= inv.created_at.strftime("%d %b %Y") %></td>
+                  <td>Rs <%= number_with_delimiter(inv.total_cents / 100) %></td>
+                  <td><span class="badge bg-secondary"><%= inv.status.humanize %></span></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

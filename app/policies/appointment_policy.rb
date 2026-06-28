@@ -1,6 +1,6 @@
 class AppointmentPolicy < ApplicationPolicy
   def index?
-    user.admin? || user.doctor? || user.patient? || user.receptionist?
+    super_admin? || user.admin? || user.doctor? || user.patient? || user.receptionist?
   end
 
   def show?
@@ -27,17 +27,17 @@ class AppointmentPolicy < ApplicationPolicy
   end
 
   # Status transitions
-  def confirm?      = admin_or_receptionist?
-  def check_in?     = admin_or_receptionist?
-  def start?        = user.admin? || (user.doctor? && record.doctor_profile.user_id == user.id)
-  def complete?     = user.admin? || (user.doctor? && record.doctor_profile.user_id == user.id)
-  def cancel?       = admin_or_receptionist? || (user.patient? && record.patient_profile.user_id == user.id && record.cancellable?)
-  def no_show?      = admin_or_receptionist?
+  def confirm?      = super_admin? || admin_or_receptionist?
+  def check_in?     = super_admin? || admin_or_receptionist?
+  def start?        = super_admin? || user.admin? || (user.doctor? && record.doctor_profile.user_id == user.id)
+  def complete?     = super_admin? || user.admin? || (user.doctor? && record.doctor_profile.user_id == user.id)
+  def cancel?       = super_admin? || admin_or_receptionist? || (user.patient? && record.patient_profile.user_id == user.id && record.cancellable?)
+  def no_show?      = super_admin? || admin_or_receptionist?
 
   class Scope < ApplicationPolicy::Scope
     def resolve
       case user.role
-      when "admin", "receptionist"
+      when "super_admin", "admin", "receptionist"
         scope.all
       when "doctor"
         scope.joins(:doctor_profile).where(doctor_profiles: { user_id: user.id })

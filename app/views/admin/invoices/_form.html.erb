@@ -1,0 +1,182 @@
+<%= form_with model: [:admin, invoice], local: true do |f| %>
+  <% if invoice.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% invoice.errors.full_messages.each do |m| %><li><%= m %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-4">
+    <%# ── Left: patient / details ── %>
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white fw-semibold">
+          <i class="bi bi-person me-1 text-primary"></i>Patient
+        </div>
+        <div class="card-body">
+          <div data-controller="select-search">
+            <input type="text" class="form-control form-control-sm mb-1"
+                   placeholder="Search patient..."
+                   data-select-search-target="input"
+                   data-action="input->select-search#filter">
+            <%= f.select :patient_profile_id,
+                  @patients.map { |p| [p.name, p.id] },
+                  { include_blank: "— select patient —" },
+                  class: "form-select #{invoice.errors[:patient_profile].any? ? 'is-invalid' : ''}",
+                  "data-select-search-target": "select" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white fw-semibold">
+          <i class="bi bi-calendar me-1 text-primary"></i>Details
+        </div>
+        <div class="card-body">
+          <label class="form-label fw-semibold small">Status</label>
+          <%= f.select :status, Invoice.statuses.keys.map { |s| [s.humanize, s] },
+                {}, class: "form-select mb-3" %>
+
+          <label class="form-label fw-semibold small">Link to Appointment (optional)</label>
+          <%= f.select :appointment_id,
+                @appointments.map { |a|
+                  ["##{a.id} — #{a.patient_profile.name} — #{a.scheduled_at.strftime("%d %b")}", a.id]
+                },
+                { include_blank: "— none —" },
+                class: "form-select mb-3" %>
+
+          <label class="form-label fw-semibold small">Notes</label>
+          <%= f.text_area :notes, class: "form-control", rows: 2, placeholder: "Internal notes..." %>
+        </div>
+      </div>
+    </div>
+
+    <%# ── Right: line items ── %>
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-receipt me-1 text-primary"></i>Line Items</span>
+          <button type="button" class="btn btn-sm btn-outline-primary" id="add_item_btn">
+            + Add Item
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Description</th>
+                  <th style="width:120px">From Medicine</th>
+                  <th style="width:70px">Qty</th>
+                  <th style="width:120px">Unit Price (Rs)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="invoice_item_rows">
+                <%= f.fields_for :invoice_items do |ff| %>
+                  <%= render "invoice_item_row", ff: ff, medicines: @medicines %>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <%= f.submit invoice.new_record? ? "Create Invoice" : "Update Invoice",
+              class: "btn btn-primary" %>
+        <%= link_to "Cancel",
+              invoice.new_record? ? admin_invoices_path : admin_invoice_path(invoice),
+              class: "btn btn-outline-secondary" %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<template id="invoice_item_row_template">
+  <tr class="invoice-item-row">
+    <td>
+      <input type="text" name="REPLACE_NAME[description]"
+             class="form-control form-control-sm" placeholder="Service or item description" required>
+    </td>
+    <td>
+      <select name="_medicine_fill" class="form-select form-select-sm medicine-picker"
+              data-description-target="description" data-price-target="unit_price">
+        <option value="">Pick medicine...</option>
+        <% @medicines.each do |m| %>
+          <option value="<%= m.id %>"
+                  data-name="<%= m.display_name %>"
+                  data-price="<%= m.price_rupees.to_i %>">
+            <%= m.display_name %>
+          </option>
+        <% end %>
+      </select>
+    </td>
+    <td>
+      <input type="number" name="REPLACE_NAME[quantity]"
+             class="form-control form-control-sm" value="1" min="1">
+    </td>
+    <td>
+      <div class="input-group input-group-sm">
+        <span class="input-group-text">Rs</span>
+        <input type="number" name="REPLACE_NAME[unit_price_rupees]"
+               class="form-control unit-price-input" value="0" min="0" step="1">
+      </div>
+    </td>
+    <td>
+      <button type="button" class="btn btn-sm btn-outline-danger remove-item-btn">
+        <i class="bi bi-x"></i>
+      </button>
+    </td>
+  </tr>
+</template>
+
+<script>
+  const addItemBtn = document.getElementById("add_item_btn")
+  const itemRows   = document.getElementById("invoice_item_rows")
+  const itemTpl    = document.getElementById("invoice_item_row_template")
+  let itemCounter  = Date.now()
+
+  function addInvoiceItemRow() {
+    itemCounter++
+    const prefix = "invoice[invoice_items_attributes][" + itemCounter + "]"
+    const clone = itemTpl.content.cloneNode(true)
+    clone.querySelectorAll("[name^='REPLACE_NAME']").forEach(el => {
+      el.name = el.name.replace("REPLACE_NAME", prefix)
+    })
+    itemRows.appendChild(clone)
+    bindMedicinePickers(itemRows.lastElementChild)
+  }
+
+  function bindMedicinePickers(scope) {
+    (scope || document).querySelectorAll(".medicine-picker").forEach(sel => {
+      sel.addEventListener("change", function() {
+        const opt = this.selectedOptions[0]
+        if (!opt || !opt.value) return
+        const row = this.closest("tr")
+        const descInput  = row.querySelector("input[name*='[description]']")
+        const priceInput = row.querySelector(".unit-price-input")
+        if (descInput && !descInput.value)  descInput.value  = opt.dataset.name
+        if (priceInput && priceInput.value == "0") priceInput.value = opt.dataset.price
+      })
+    })
+  }
+
+  addItemBtn.addEventListener("click", addInvoiceItemRow)
+
+  itemRows.addEventListener("click", e => {
+    if (e.target.closest(".remove-item-btn")) {
+      const row = e.target.closest("tr")
+      const destroyInput = row.querySelector("input[name*='[_destroy]']")
+      if (destroyInput) { destroyInput.value = "1"; row.style.display = "none" }
+      else row.remove()
+    }
+  })
+
+  // Bind pickers for pre-rendered rows
+  bindMedicinePickers()
+
+  // Add first row if empty
+  if (itemRows.children.length === 0) addInvoiceItemRow()
+</script>

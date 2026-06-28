@@ -1,6 +1,6 @@
 class Prescription < ApplicationRecord
   has_paper_trail
-  belongs_to :patient_profile
+  belongs_to :patient_profile, optional: true
   belongs_to :doctor_profile
   belongs_to :appointment, optional: true
   belongs_to :dispensed_by, class_name: "User", optional: true
@@ -12,7 +12,14 @@ class Prescription < ApplicationRecord
 
   enum :status, { pending: 0, dispensed: 1, cancelled: 2 }
 
-  validates :patient_profile, :doctor_profile, presence: true
+  validates :doctor_profile, presence: true
+  validate :patient_or_walkin_present
+
+  def patient_display_name
+    patient_profile&.name || walk_in_patient_name || "Walk-in Patient"
+  end
+
+  def walk_in? = patient_profile_id.nil?
   validate  :must_have_at_least_one_item, on: :update
 
   scope :pending_queue, -> { pending.order(created_at: :asc) }
@@ -25,6 +32,12 @@ class Prescription < ApplicationRecord
   def status_color = STATUS_COLORS[status] || "secondary"
 
   private
+
+  def patient_or_walkin_present
+    if patient_profile_id.blank? && walk_in_patient_name.blank?
+      errors.add(:base, "must have a patient or a walk-in patient name")
+    end
+  end
 
   def must_have_at_least_one_item
     if prescription_items.reject(&:marked_for_destruction?).empty?

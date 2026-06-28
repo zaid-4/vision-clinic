@@ -1,5 +1,8 @@
 class Doctor::DashboardsController < Doctor::BaseController
   def show
+    if current_user.super_admin? || current_user.admin?
+      redirect_to admin_dashboard_path and return
+    end
     @profile = current_user.doctor_profile
     if @profile
       @today_count    = @profile.appointments.today.count

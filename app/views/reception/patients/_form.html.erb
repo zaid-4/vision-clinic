@@ -1,0 +1,45 @@
+<%= form_with model: [:reception, patient_profile], local: true do |f| %>
+  <% if patient_profile.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% patient_profile.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <%= f.label :date_of_birth, "Date of Birth", class: "form-label" %>
+      <%= f.date_field :date_of_birth, class: "form-control" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :gender, class: "form-label" %>
+      <%= f.select :gender, PatientProfile.genders.keys.map { |g| [g.humanize, g] },
+                  { include_blank: "Select gender" }, class: "form-select" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :blood_group, class: "form-label" %>
+      <%= f.select :blood_group, %w[A+ A- B+ B- AB+ AB- O+ O-],
+                  { include_blank: "Select" }, class: "form-select" %>
+    </div>
+    <div class="col-md-8">
+      <%= f.label :address, class: "form-label" %>
+      <%= f.text_area :address, class: "form-control", rows: 2 %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :emergency_contact_name, class: "form-label" %>
+      <%= f.text_field :emergency_contact_name, class: "form-control" %>
+    </div>
+    <div class="col-md-6">
+      <%= f.label :emergency_contact_phone, class: "form-label" %>
+      <%= f.text_field :emergency_contact_phone, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", reception_patients_path, class: "btn btn-outline-secondary ms-2" %>
+  </div>
+<% end %>

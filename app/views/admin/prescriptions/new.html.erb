@@ -1,0 +1,8 @@
+<% content_for :title, "New Prescription" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">New Prescription</h4>
+  <%= link_to "Back", admin_prescriptions_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<%= render "form", prescription: @prescription %>

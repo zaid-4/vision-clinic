@@ -24,7 +24,8 @@ class Invoice < ApplicationRecord
   STATUS_COLORS = { "draft" => "secondary", "issued" => "warning",
                     "paid" => "success", "cancelled" => "danger" }.freeze
 
-  def status_color = STATUS_COLORS[status] || "secondary"
+  def status_color    = STATUS_COLORS[status] || "secondary"
+  def invoice_number  = "INV-%05d" % id
 
   def total_rupees    = total_cents.to_f / 100
   def subtotal_rupees = subtotal_cents.to_f / 100

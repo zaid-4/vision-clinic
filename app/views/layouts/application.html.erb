@@ -1,52 +1,113 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= content_for(:title) || "Vision Clinic" %></title>
+    <title><%= content_for(:title) || nav_settings["clinic_name"] || "Vision Clinic" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
     <%= yield :head %>
-
     <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <style>
+      :root {
+        --vc-navy: #0f172a;
+        --vc-blue: #1d4ed8;
+        --vc-sky: #0ea5e9;
+        --vc-light: #f0f9ff;
+      }
+      body { font-family: 'Segoe UI', system-ui, sans-serif; }
+      .navbar-brand { font-size: 1.35rem; letter-spacing: -0.3px; }
+      .navbar-brand span { color: var(--vc-sky); }
+      .nav-link { font-weight: 500; }
+      .btn-vc { background: var(--vc-blue); color: #fff; border: none; }
+      .btn-vc:hover { background: #1e40af; color: #fff; }
+      .btn-vc-outline { border: 2px solid var(--vc-sky); color: var(--vc-sky); background: transparent; }
+      .btn-vc-outline:hover { background: var(--vc-sky); color: #fff; }
+      .section-badge { display: inline-block; background: #dbeafe; color: var(--vc-blue);
+                       font-size: .75rem; font-weight: 700; letter-spacing: .08em;
+                       text-transform: uppercase; padding: .3rem .9rem; border-radius: 20px; margin-bottom: 1rem; }
+      .service-icon { width: 56px; height: 56px; border-radius: 14px; display: flex;
+                      align-items: center; justify-content: center; font-size: 1.6rem;
+                      background: #dbeafe; color: var(--vc-blue); margin-bottom: 1rem; }
+      .stat-number { font-size: 2.5rem; font-weight: 800; color: var(--vc-blue); line-height: 1; }
+      .doctor-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,.12)!important; }
+      .doctor-card { transition: transform .2s, box-shadow .2s; }
+      .footer-link { color: #94a3b8; text-decoration: none; font-size: .9rem; }
+      .footer-link:hover { color: #fff; }
+    </style>
   </head>
 
-  <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <body class="bg-white">
+    <%# Top info bar %>
+    <div style="background: var(--vc-navy); font-size:.82rem" class="text-white py-2 d-none d-lg-block">
+      <div class="container d-flex justify-content-between align-items-center">
+        <div class="d-flex gap-4">
+          <% if nav_settings["phone"].present? %>
+            <span><i class="bi bi-telephone-fill me-1 text-sky-300" style="color:var(--vc-sky)"></i><%= nav_settings["phone"] %></span>
+          <% end %>
+          <% if nav_settings["email"].present? %>
+            <span><i class="bi bi-envelope-fill me-1" style="color:var(--vc-sky)"></i><%= nav_settings["email"] %></span>
+          <% end %>
+        </div>
+        <div>
+          <% if nav_settings["working_hours"].present? %>
+            <i class="bi bi-clock-fill me-1" style="color:var(--vc-sky)"></i><%= nav_settings["working_hours"] %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <%# Main navigation %>
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top" style="border-bottom:3px solid var(--vc-blue)">
       <div class="container">
-        <%= link_to "Vision Clinic", root_path, class: "navbar-brand fw-bold" %>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <%= link_to root_path, class: "navbar-brand d-flex align-items-center gap-2" do %>
+          <i class="bi bi-eye-fill fs-4" style="color:var(--vc-blue)"></i>
+          <strong><%= nav_settings["clinic_name"] || "Vision Clinic" %></strong>
+        <% end %>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
           <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav me-auto">
-            <%= link_to "Home", root_path, class: "nav-link" %>
-            <%= link_to "Blog", blog_posts_path, class: "nav-link" %>
-          </ul>
-          <ul class="navbar-nav ms-auto">
-            <% if user_signed_in? %>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav me-auto ms-3 gap-1">
+            <li class="nav-item"><%= link_to "Home", root_path, class: "nav-link text-dark" %></li>
+            <li class="nav-item"><%= link_to "Services", services_path, class: "nav-link text-dark" %></li>
+            <% visible_pages = nav_pages.first(2) %>
+            <% overflow_pages = nav_pages.drop(2) %>
+            <% visible_pages.each do |page| %>
+              <li class="nav-item"><%= link_to page.title, page_path(page.slug), class: "nav-link text-dark" %></li>
+            <% end %>
+            <% if overflow_pages.any? %>
               <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                  <%= current_user.name %>
+                <a class="nav-link dropdown-toggle text-dark" href="#" data-bs-toggle="dropdown">More</a>
+                <ul class="dropdown-menu shadow border-0">
+                  <% overflow_pages.each do |page| %>
+                    <li><%= link_to page.title, page_path(page.slug), class: "dropdown-item" %></li>
+                  <% end %>
+                </ul>
+              </li>
+            <% end %>
+            <li class="nav-item"><%= link_to "Blog", blog_posts_path, class: "nav-link text-dark" %></li>
+          </ul>
+          <div class="d-flex align-items-center gap-2">
+            <% if user_signed_in? %>
+              <li class="nav-item dropdown list-unstyled">
+                <a class="nav-link dropdown-toggle text-dark fw-semibold" href="#" data-bs-toggle="dropdown">
+                  <i class="bi bi-person-circle me-1"></i><%= current_user.name %>
                 </a>
-                <ul class="dropdown-menu dropdown-menu-end">
+                <ul class="dropdown-menu dropdown-menu-end shadow">
                   <li><%= link_to "Dashboard", dashboard_path_for(current_user), class: "dropdown-item" %></li>
                   <li><hr class="dropdown-divider"></li>
-                  <li><%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "dropdown-item btn btn-link" %></li>
+                  <li><%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "dropdown-item btn btn-link text-start" %></li>
                 </ul>
               </li>
             <% else %>
-              <li class="nav-item"><%= link_to "Sign In", new_user_session_path, class: "nav-link" %></li>
-              <li class="nav-item"><%= link_to "Register", new_user_registration_path, class: "nav-link" %></li>
+              <%= link_to "Sign In", new_user_session_path, class: "btn btn-outline-secondary btn-sm" %>
+              <%= link_to "Book Appointment", new_user_registration_path, class: "btn btn-vc btn-sm ms-1 px-3" %>
             <% end %>
-          </ul>
+          </div>
         </div>
       </div>
     </nav>
@@ -58,7 +119,7 @@
       </div>
     <% end %>
     <% if alert.present? %>
-      <div class="alert alert-danger alert-dismissible fade show m-0 rounded-0" role="alert">
+      <div class="alert alert-warning alert-dismissible fade show m-0 rounded-0" role="alert">
         <%= alert %>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
       </div>
@@ -68,9 +129,64 @@
       <%= yield %>
     </main>
 
-    <footer class="bg-dark text-light py-4 mt-5">
-      <div class="container text-center">
-        <p class="mb-0">&copy; <%= Date.current.year %> Vision Clinic. All rights reserved.</p>
+    <%# Footer %>
+    <footer style="background: var(--vc-navy)" class="text-light pt-5 pb-4 mt-0">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <i class="bi bi-eye-fill fs-4" style="color:var(--vc-sky)"></i>
+              <span class="fw-bold fs-5"><%= nav_settings["clinic_name"] || "Vision Clinic" %></span>
+            </div>
+            <p class="text-secondary small lh-lg"><%= nav_settings["tagline"] || "Clear Vision, Compassionate Care" %></p>
+            <div class="d-flex gap-3 mt-3">
+              <% if nav_settings["facebook_url"].present? %>
+                <a href="<%= nav_settings["facebook_url"] %>" class="footer-link fs-5"><i class="bi bi-facebook"></i></a>
+              <% end %>
+              <% if nav_settings["instagram_url"].present? %>
+                <a href="<%= nav_settings["instagram_url"] %>" class="footer-link fs-5"><i class="bi bi-instagram"></i></a>
+              <% end %>
+            </div>
+          </div>
+          <div class="col-lg-2 col-6">
+            <h6 class="fw-semibold text-white mb-3 text-uppercase" style="font-size:.75rem;letter-spacing:.08em">Quick Links</h6>
+            <ul class="list-unstyled">
+              <li class="mb-2"><%= link_to "Home", root_path, class: "footer-link" %></li>
+              <% nav_pages.each do |page| %>
+                <li class="mb-2"><%= link_to page.title, page_path(page.slug), class: "footer-link" %></li>
+              <% end %>
+              <li class="mb-2"><%= link_to "Blog", blog_posts_path, class: "footer-link" %></li>
+              <li class="mb-2"><%= link_to "Book Appointment", new_user_registration_path, class: "footer-link" %></li>
+            </ul>
+          </div>
+          <div class="col-lg-3 col-6">
+            <h6 class="fw-semibold text-white mb-3 text-uppercase" style="font-size:.75rem;letter-spacing:.08em">Contact</h6>
+            <ul class="list-unstyled text-secondary small">
+              <% if nav_settings["address"].present? %>
+                <li class="mb-2"><i class="bi bi-geo-alt-fill me-2" style="color:var(--vc-sky)"></i><%= nav_settings["address"] %></li>
+              <% end %>
+              <% if nav_settings["phone"].present? %>
+                <li class="mb-2"><i class="bi bi-telephone-fill me-2" style="color:var(--vc-sky)"></i><%= nav_settings["phone"] %></li>
+              <% end %>
+              <% if nav_settings["email"].present? %>
+                <li class="mb-2"><i class="bi bi-envelope-fill me-2" style="color:var(--vc-sky)"></i><%= nav_settings["email"] %></li>
+              <% end %>
+            </ul>
+          </div>
+          <div class="col-lg-3">
+            <h6 class="fw-semibold text-white mb-3 text-uppercase" style="font-size:.75rem;letter-spacing:.08em">Working Hours</h6>
+            <p class="text-secondary small"><%= nav_settings["working_hours"] || "Mon–Sat: 9am – 6pm" %></p>
+            <div class="mt-3 p-3 rounded" style="background:rgba(255,255,255,.07)">
+              <p class="text-white small mb-1 fw-semibold">Emergency?</p>
+              <p class="text-secondary small mb-0">Call us at <a href="tel:<%= nav_settings["phone"] %>" class="footer-link fw-semibold" style="color:var(--vc-sky)"><%= nav_settings["phone"] %></a></p>
+            </div>
+          </div>
+        </div>
+        <hr class="border-secondary mt-5 mb-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+          <p class="text-secondary small mb-0">&copy; <%= Date.current.year %> <%= nav_settings["clinic_name"] || "Vision Clinic" %>. All rights reserved.</p>
+          <p class="text-secondary small mb-0">Built by <a href="https://github.com/zaid-4" target="_blank" rel="noopener" class="footer-link fw-semibold" style="color:var(--vc-sky)">Zaid Saeed</a> · <a href="https://github.com/zaid-4" target="_blank" rel="noopener" class="footer-link"><i class="bi bi-github me-1"></i>github.com/zaid-4</a></p>
+        </div>
       </div>
     </footer>
   </body>

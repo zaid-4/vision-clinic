@@ -1,0 +1,16 @@
+<% content_for :title, "Edit Patient" %>
+
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to "Patients", reception_patients_path %></li>
+    <li class="breadcrumb-item"><%= link_to @patient_profile.name, reception_patient_path(@patient_profile) %></li>
+    <li class="breadcrumb-item active">Edit</li>
+  </ol>
+</nav>
+
+<div class="card border-0 shadow-sm" style="max-width:720px">
+  <div class="card-body p-4">
+    <h4 class="fw-bold mb-4">Edit Patient Profile</h4>
+    <%= render "form", patient_profile: @patient_profile %>
+  </div>
+</div>

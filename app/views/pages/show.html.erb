@@ -1,10 +1,82 @@
 <% content_for :title, @page.title %>
 
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-8">
-      <h1 class="fw-bold mb-4"><%= @page.title %></h1>
-      <div class="trix-content"><%= @page.body %></div>
+<%# Hero — uses cover image as background if available %>
+<section style="position:relative;overflow:hidden;min-height:320px">
+  <% if @page.cover_image.attached? %>
+    <div style="position:absolute;inset:0;background-image:url('<%= url_for(@page.cover_image) %>');background-size:cover;background-position:center top"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(15,23,42,.88) 0%,rgba(29,78,216,.78) 100%)"></div>
+  <% else %>
+    <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1d4ed8 100%)"></div>
+  <% end %>
+  <div class="container position-relative text-white text-center py-5" style="z-index:1">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb justify-content-center" style="--bs-breadcrumb-divider-color:rgba(255,255,255,.4)">
+        <li class="breadcrumb-item"><%= link_to "Home", root_path, class: "text-white-50 text-decoration-none" %></li>
+        <li class="breadcrumb-item active text-white-50"><%= @page.title %></li>
+      </ol>
+    </nav>
+    <h1 class="display-5 fw-bold mb-3"><%= @page.title %></h1>
+    <div class="mx-auto mb-0" style="width:48px;height:4px;background:#0ea5e9;border-radius:2px"></div>
+  </div>
+</section>
+
+<%# Content %>
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <%# Main content %>
+      <div class="col-lg-8">
+        <div class="page-content">
+          <%= @page.body %>
+        </div>
+
+        <hr class="my-5">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <%= link_to "← Back to Home", root_path, class: "btn btn-outline-secondary rounded-pill" %>
+          <%= link_to "Book Appointment", new_user_registration_path,
+                      class: "btn btn-primary rounded-pill px-4 fw-semibold" %>
+        </div>
+      </div>
+
+      <%# Sidebar %>
+      <div class="col-lg-4">
+        <div class="sticky-top" style="top:100px">
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+              <h6 class="fw-bold mb-3" style="color:#1d4ed8">Quick Links</h6>
+              <ul class="list-unstyled mb-0">
+                <% nav_pages.each do |p| %>
+                  <li class="mb-2">
+                    <%= link_to p.title, page_path(p.slug),
+                        class: "text-decoration-none small fw-semibold #{p == @page ? '' : 'text-muted'}",
+                        style: p == @page ? "color:#1d4ed8" : "" %>
+                  </li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm text-white text-center p-4"
+               style="background:linear-gradient(135deg,#1d4ed8,#0ea5e9)">
+            <i class="bi bi-calendar-check fs-2 mb-3 d-block opacity-75"></i>
+            <h6 class="fw-bold mb-2">Book a Consultation</h6>
+            <p class="small mb-3 opacity-75">Get expert advice from our specialist doctors.</p>
+            <%= link_to "Book Now", new_user_registration_path,
+                        class: "btn btn-light btn-sm rounded-pill fw-semibold", style: "color:#1d4ed8" %>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>
+
+<style>
+  /* Style the Action Text content for a blog/article look */
+  .page-content h2 { font-size: 1.75rem; font-weight: 700; margin-top: 2rem; margin-bottom: .75rem; color: #0f172a; }
+  .page-content h3 { font-size: 1.3rem; font-weight: 700; margin-top: 1.75rem; margin-bottom: .5rem; color: #1e3a5f; }
+  .page-content p  { color: #374151; line-height: 1.85; margin-bottom: 1rem; }
+  .page-content ul, .page-content ol { color: #374151; line-height: 1.85; margin-bottom: 1rem; padding-left: 1.5rem; }
+  .page-content li { margin-bottom: .4rem; }
+  .page-content strong { color: #0f172a; }
+  .page-content h2:first-child { margin-top: 0; }
+</style>

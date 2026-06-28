@@ -9,6 +9,16 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
+  def authorize(record, query = nil)
+    return record if current_user&.super_admin?
+    super
+  end
+
+  def policy_scope(scope)
+    return scope if current_user&.super_admin?
+    super
+  end
+
   protected
 
   def configure_permitted_parameters

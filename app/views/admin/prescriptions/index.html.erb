@@ -1,7 +1,8 @@
 <% content_for :title, "Prescriptions" %>
 
-<div class="mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
   <h4 class="fw-bold mb-0">All Prescriptions</h4>
+  <%= link_to "New Prescription", new_admin_prescription_path, class: "btn btn-primary btn-sm" %>
 </div>
 
 <div class="card border-0 shadow-sm">
@@ -23,7 +24,7 @@
           <tr>
             <td class="text-muted small"><%= rx.id %></td>
             <td class="text-muted small"><%= rx.created_at.strftime("%b %d, %Y") %></td>
-            <td><%= rx.patient_profile.name %></td>
+            <td><%= rx.patient_display_name %></td>
             <td><%= rx.doctor_profile.display_name %></td>
             <td><%= rx.prescription_items.count %></td>
             <td>
@@ -31,6 +32,7 @@
             </td>
             <td class="text-end">
               <%= link_to "View", admin_prescription_path(rx), class: "btn btn-sm btn-outline-primary" %>
+              <%= link_to "Edit", edit_admin_prescription_path(rx), class: "btn btn-sm btn-outline-secondary" %>
               <%= button_to "Delete", admin_prescription_path(rx), method: :delete,
                   class: "btn btn-sm btn-outline-danger",
                   form: { data: { turbo_confirm: "Delete this prescription?" } } %>

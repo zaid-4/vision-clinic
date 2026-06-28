@@ -1,0 +1,8 @@
+<% content_for :title, "New Invoice" %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">New Invoice</h4>
+  <%= link_to "Back", admin_invoices_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+
+<%= render "form", invoice: @invoice %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_28_084740) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_28_114227) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -178,6 +178,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_28_084740) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "price_cents", default: 0, null: false
     t.index ["name"], name: "index_medicines_on_name"
   end
 
@@ -250,7 +251,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_28_084740) do
   end
 
   create_table "prescriptions", force: :cascade do |t|
-    t.bigint "patient_profile_id", null: false
+    t.bigint "patient_profile_id"
     t.bigint "doctor_profile_id", null: false
     t.bigint "appointment_id"
     t.integer "status", default: 0, null: false
@@ -259,10 +260,26 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_28_084740) do
     t.bigint "dispensed_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "walk_in_patient_name"
     t.index ["appointment_id"], name: "index_prescriptions_on_appointment_id"
     t.index ["dispensed_by_id"], name: "index_prescriptions_on_dispensed_by_id"
     t.index ["doctor_profile_id"], name: "index_prescriptions_on_doctor_profile_id"
     t.index ["patient_profile_id"], name: "index_prescriptions_on_patient_profile_id"
+  end
+
+  create_table "services", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "subtitle"
+    t.text "description"
+    t.string "icon", default: "bi-eye", null: false
+    t.boolean "published", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.string "slug", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["position"], name: "index_services_on_position"
+    t.index ["published"], name: "index_services_on_published"
+    t.index ["slug"], name: "index_services_on_slug", unique: true
   end
 
   create_table "site_settings", force: :cascade do |t|

@@ -1,0 +1,33 @@
+<%# locals: (pf:, medicines:) %>
+<tr class="medicine-item-row">
+  <%= pf.hidden_field :id %>
+  <%= pf.hidden_field :_destroy, value: false, class: "destroy-flag" %>
+  <td>
+    <div data-controller="select-search" style="min-width:200px">
+      <input type="text" class="form-control form-control-sm mb-1"
+             placeholder="Search..."
+             data-select-search-target="input"
+             data-action="input->select-search#filter">
+      <%= pf.select :medicine_id,
+            medicines.map { |m| [m.display_name, m.id] },
+            { include_blank: "Select medicine" },
+            class: "form-select form-select-sm",
+            "data-select-search-target": "select",
+            required: true %>
+    </div>
+  </td>
+  <td><%= pf.text_field :dosage, class: "form-control form-control-sm", placeholder: "e.g. 500mg" %></td>
+  <td>
+    <%= pf.select :frequency, PrescriptionItem::FREQUENCIES,
+          { include_blank: "Select" },
+          class: "form-select form-select-sm" %>
+  </td>
+  <td><%= pf.text_field :duration, class: "form-control form-control-sm", placeholder: "7 days" %></td>
+  <td><%= pf.number_field :quantity, class: "form-control form-control-sm", min: 1, value: (pf.object.quantity || 1) %></td>
+  <td><%= pf.text_field :instructions, class: "form-control form-control-sm", placeholder: "After meals..." %></td>
+  <td>
+    <button type="button" class="btn btn-sm btn-outline-danger remove-row-btn">
+      <i class="bi bi-x"></i>
+    </button>
+  </td>
+</tr>

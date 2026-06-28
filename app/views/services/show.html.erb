@@ -1,0 +1,98 @@
+<% content_for :title, @service.title %>
+
+<%# Hero with image or gradient %>
+<section style="position:relative;overflow:hidden;min-height:360px">
+  <% if @service.image.attached? %>
+    <div style="position:absolute;inset:0;background-image:url('<%= url_for(@service.image) %>');background-size:cover;background-position:center"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(15,23,42,.85) 0%,rgba(29,78,216,.75) 100%)"></div>
+  <% else %>
+    <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1d4ed8 100%)"></div>
+  <% end %>
+
+  <div class="container position-relative text-white py-5" style="z-index:1">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb" style="--bs-breadcrumb-divider-color:rgba(255,255,255,.4)">
+        <li class="breadcrumb-item"><%= link_to "Home", root_path, class: "text-white-50 text-decoration-none" %></li>
+        <li class="breadcrumb-item"><%= link_to "Services", services_path, class: "text-white-50 text-decoration-none" %></li>
+        <li class="breadcrumb-item active text-white-50"><%= @service.title %></li>
+      </ol>
+    </nav>
+
+    <div class="d-flex align-items-center gap-3 mb-3">
+      <div class="rounded-3 d-flex align-items-center justify-content-center"
+           style="width:64px;height:64px;background:rgba(255,255,255,.15);font-size:1.75rem">
+        <i class="bi <%= @service.icon %>"></i>
+      </div>
+      <div>
+        <h1 class="display-5 fw-bold mb-1"><%= @service.title %></h1>
+        <% if @service.subtitle.present? %>
+          <p class="lead mb-0 opacity-75"><%= @service.subtitle %></p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%# Content %>
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8">
+        <%# Intro card %>
+        <div class="card border-0 shadow-sm mb-4 p-4" style="border-left:4px solid #1d4ed8 !important">
+          <p class="lead mb-0 text-muted"><%= @service.description %></p>
+        </div>
+
+        <%# Rich text body %>
+        <% if @service.body.present? && @service.body.body.present? %>
+          <div class="trix-content service-content lh-lg" style="font-size:1.05rem">
+            <%= @service.body %>
+          </div>
+        <% end %>
+
+        <hr class="my-5">
+        <div class="d-flex flex-wrap gap-3">
+          <%= link_to "← All Services", services_path, class: "btn btn-outline-secondary rounded-pill" %>
+          <%= link_to "Book an Appointment", new_user_registration_path,
+                      class: "btn btn-primary rounded-pill px-4 fw-semibold" %>
+        </div>
+      </div>
+
+      <%# Sidebar %>
+      <div class="col-lg-4">
+        <div class="sticky-top" style="top:100px">
+          <%# CTA card %>
+          <div class="card border-0 shadow-sm text-white mb-4 overflow-hidden"
+               style="background:linear-gradient(135deg,#1d4ed8,#0ea5e9)">
+            <div class="card-body text-center p-4">
+              <i class="bi bi-calendar-check-fill fs-2 mb-3 d-block opacity-75"></i>
+              <h5 class="fw-bold">Book a Consultation</h5>
+              <p class="small opacity-75 mb-3">Speak with our specialist doctors about <%= @service.title.downcase %>.</p>
+              <%= link_to "Book Now", new_user_registration_path,
+                          class: "btn btn-light rounded-pill fw-semibold", style: "color:#1d4ed8" %>
+            </div>
+          </div>
+
+          <%# Other services %>
+          <% if @other_services.any? %>
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white fw-semibold border-bottom">
+                <i class="bi bi-grid me-2 text-primary"></i>Other Services
+              </div>
+              <ul class="list-group list-group-flush">
+                <% @other_services.each do |svc| %>
+                  <li class="list-group-item">
+                    <%= link_to service_path(svc.slug), class: "d-flex align-items-center gap-2 text-decoration-none text-dark py-1" do %>
+                      <i class="bi <%= svc.icon %> text-primary"></i>
+                      <span class="small fw-semibold"><%= svc.title %></span>
+                    <% end %>
+                  </li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

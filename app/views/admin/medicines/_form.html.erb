@@ -34,6 +34,20 @@
       <label class="form-label fw-semibold">Stock Quantity</label>
       <%= f.number_field :stock_quantity, class: "form-control", min: 0 %>
     </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Price (Rs)</label>
+      <%= f.number_field :price_rupees, class: "form-control", min: 0, step: 1, placeholder: "0" %>
+    </div>
+    <div class="col-md-8">
+      <label class="form-label fw-semibold">Image</label>
+      <%= f.file_field :image, accept: "image/*", class: "form-control" %>
+      <% if medicine.image.attached? %>
+        <div class="mt-2">
+          <%= image_tag medicine.image, class: "rounded border", style: "height:72px;width:72px;object-fit:cover" %>
+          <span class="text-muted small ms-2">Current image</span>
+        </div>
+      <% end %>
+    </div>
     <div class="col-12">
       <div class="form-check">
         <%= f.check_box :active, class: "form-check-input" %>

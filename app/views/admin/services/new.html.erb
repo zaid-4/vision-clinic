@@ -1,0 +1,6 @@
+<% content_for :title, "New Service" %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">New Service</h4>
+  <%= link_to "Back", admin_services_path, class: "btn btn-outline-secondary btn-sm" %>
+</div>
+<%= render "form", service: @service %>

@@ -1,0 +1,123 @@
+<% content_for :title, "Prescription ##{@prescription.id}" %>
+
+<%# Header %>
+<div class="print-header d-flex justify-content-between align-items-start">
+  <div>
+    <div class="print-logo-name">
+      <i class="bi bi-eye-fill me-2"></i><%= nav_settings["clinic_name"] %>
+    </div>
+    <div class="print-meta mt-1">
+      <%= nav_settings["address"] %> &bull; <%= nav_settings["phone"] %>
+    </div>
+  </div>
+  <div class="text-right">
+    <div style="font-size:1.2rem;font-weight:800;color:#1d4ed8">PRESCRIPTION</div>
+    <div style="font-size:1.1rem;font-weight:700">#<%= @prescription.id %></div>
+    <div class="print-meta">
+      <span class="badge-box" style="background:#dbeafe;color:#1e40af">
+        <%= @prescription.status.upcase %>
+      </span>
+    </div>
+  </div>
+</div>
+
+<%# Patient & Doctor info %>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px">
+  <div>
+    <div class="print-section-title">Patient</div>
+    <strong><%= @prescription.patient_display_name %></strong><br>
+    <% if @prescription.patient_profile %>
+      <span style="color:#6b7280"><%= @prescription.patient_profile.patient_number %></span><br>
+      <% age = @prescription.patient_profile.age %>
+      <% gender = @prescription.patient_profile.gender&.humanize %>
+      <span style="color:#6b7280"><%= [age && "Age: #{age}", gender].compact.join(" · ") %></span><br>
+      <span style="color:#6b7280"><%= @prescription.patient_profile.phone %></span>
+    <% else %>
+      <span style="color:#d97706;font-size:.78rem">Walk-in Patient</span>
+    <% end %>
+  </div>
+  <div>
+    <div class="print-section-title">Prescribing Doctor</div>
+    <strong><%= @prescription.doctor_profile.display_name %></strong><br>
+    <span style="color:#6b7280"><%= @prescription.doctor_profile.specialization %></span><br>
+    <span style="color:#6b7280"><%= @prescription.doctor_profile.qualification %></span><br>
+    <br>
+    <span style="color:#6b7280">Date: <strong><%= @prescription.created_at.strftime("%d %B %Y") %></strong></span>
+    <% if @prescription.appointment %>
+      <br><span style="color:#6b7280">Appointment: #<%= @prescription.appointment.id %></span>
+    <% end %>
+  </div>
+</div>
+
+<%# Medicines %>
+<div class="print-section">
+  <div class="print-section-title" style="font-size:.8rem">℞ &nbsp; Prescribed Medicines</div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Medicine</th>
+        <th>Dosage</th>
+        <th>Frequency</th>
+        <th>Duration</th>
+        <th class="text-center">Qty</th>
+        <th>Instructions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @prescription.prescription_items.each.with_index(1) do |item, i| %>
+        <tr>
+          <td><%= i %></td>
+          <td>
+            <strong><%= item.medicine.name %></strong>
+            <% if item.medicine.generic_name.present? %>
+              <br><span style="color:#6b7280;font-size:.78rem"><%= item.medicine.generic_name %></span>
+            <% end %>
+          </td>
+          <td><%= item.dosage.presence || "—" %></td>
+          <td><%= item.frequency.presence || "—" %></td>
+          <td><%= item.duration.presence || "—" %></td>
+          <td class="text-center"><%= item.quantity %></td>
+          <td style="font-size:.78rem;color:#4b5563"><%= item.instructions.presence || "—" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if @prescription.notes.present? %>
+  <div class="print-section">
+    <div class="print-section-title">Doctor's Notes</div>
+    <p style="color:#4b5563;border-left:3px solid #1d4ed8;padding-left:12px"><%= @prescription.notes %></p>
+  </div>
+<% end %>
+
+<% if @prescription.dispensed? %>
+  <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px 14px;border-radius:6px;margin-top:16px">
+    <strong style="color:#065f46">✓ Dispensed</strong>
+    <span style="color:#6b7280;margin-left:8px">
+      <%= @prescription.dispensed_at.strftime("%d %b %Y %I:%M %p") %>
+      <% if @prescription.dispensed_by %>— by <%= @prescription.dispensed_by.name %><% end %>
+    </span>
+  </div>
+<% end %>
+
+<div style="margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:40px">
+  <div>
+    <div style="border-top:1px solid #d1d5db;padding-top:8px;color:#6b7280;font-size:.75rem">
+      Patient / Guardian Signature
+    </div>
+  </div>
+  <div>
+    <div style="border-top:1px solid #d1d5db;padding-top:8px;color:#6b7280;font-size:.75rem">
+      Doctor's Signature &amp; Stamp
+    </div>
+    <div style="margin-top:16px;color:#1d4ed8;font-size:.8rem">
+      <%= @prescription.doctor_profile.display_name %>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:24px;font-size:.75rem;color:#9ca3af;border-top:1px dashed #e5e7eb;padding-top:8px">
+  <strong>Note:</strong> This prescription is valid for 30 days from the date of issue. Dispensing a prescription after expiry is not permitted.
+</div>

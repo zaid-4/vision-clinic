@@ -10,10 +10,10 @@
     <table class="table table-hover align-middle mb-0">
       <thead class="table-light">
         <tr>
-          <th>Name</th>
-          <th>Generic Name</th>
+          <th>Medicine</th>
           <th>Category</th>
           <th>Unit</th>
+          <th>Price</th>
           <th>Stock</th>
           <th>Status</th>
           <th></th>
@@ -22,23 +22,37 @@
       <tbody>
         <% @medicines.each do |med| %>
           <tr>
-            <td class="fw-semibold"><%= med.name %></td>
-            <td class="text-muted"><%= med.generic_name.presence || "—" %></td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <% if med.image.attached? %>
+                  <%= image_tag med.image, class: "rounded border", style: "width:36px;height:36px;object-fit:cover" %>
+                <% else %>
+                  <div class="rounded border d-flex align-items-center justify-content-center bg-light"
+                       style="width:36px;height:36px;color:#94a3b8">
+                    <i class="bi bi-capsule"></i>
+                  </div>
+                <% end %>
+                <div>
+                  <div class="fw-semibold"><%= med.name %></div>
+                  <div class="text-muted small"><%= med.generic_name.presence || "" %></div>
+                </div>
+              </div>
+            </td>
             <td><%= med.category&.humanize || "—" %></td>
             <td><%= med.unit %></td>
+            <td class="fw-semibold"><%= med.price_display %></td>
             <td>
               <span class="badge <%= med.low_stock? ? 'bg-danger' : 'bg-success' %>">
                 <%= med.stock_quantity %>
               </span>
             </td>
             <td>
-              <% if med.active? %>
-                <span class="badge bg-success">Active</span>
-              <% else %>
-                <span class="badge bg-secondary">Inactive</span>
-              <% end %>
+              <span class="badge <%= med.active? ? 'bg-success' : 'bg-secondary' %>">
+                <%= med.active? ? "Active" : "Inactive" %>
+              </span>
             </td>
             <td class="text-end">
+              <%= link_to "View", admin_medicine_path(med), class: "btn btn-sm btn-outline-primary" %>
               <%= link_to "Edit", edit_admin_medicine_path(med), class: "btn btn-sm btn-outline-secondary" %>
               <%= button_to "Delete", admin_medicine_path(med), method: :delete,
                   class: "btn btn-sm btn-outline-danger",

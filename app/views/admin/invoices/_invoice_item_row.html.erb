@@ -1,0 +1,36 @@
+<%# locals: (ff:, medicines:) %>
+<tr class="invoice-item-row">
+  <%= ff.hidden_field :id %>
+  <%= ff.hidden_field :_destroy, value: false %>
+  <td>
+    <%= ff.text_field :description, class: "form-control form-control-sm",
+          placeholder: "Description", required: true %>
+  </td>
+  <td>
+    <select class="form-select form-select-sm medicine-picker">
+      <option value="">Pick medicine...</option>
+      <% medicines.each do |m| %>
+        <option value="<%= m.id %>"
+                data-name="<%= m.display_name %>"
+                data-price="<%= m.price_rupees.to_i %>">
+          <%= m.display_name %>
+        </option>
+      <% end %>
+    </select>
+  </td>
+  <td>
+    <%= ff.number_field :quantity, class: "form-control form-control-sm", min: 1 %>
+  </td>
+  <td>
+    <div class="input-group input-group-sm">
+      <span class="input-group-text">Rs</span>
+      <%= ff.number_field :unit_price_rupees, class: "form-control unit-price-input",
+            min: 0, step: 1, value: ff.object.unit_price_rupees.to_i %>
+    </div>
+  </td>
+  <td>
+    <button type="button" class="btn btn-sm btn-outline-danger remove-item-btn">
+      <i class="bi bi-x"></i>
+    </button>
+  </td>
+</tr>

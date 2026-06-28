@@ -1,5 +1,13 @@
 module ApplicationHelper
   include Pagy::Frontend
+
+  def nav_pages
+    @nav_pages ||= Page.published.where.not(slug: "services").order(:title)
+  end
+
+  def nav_settings
+    @nav_settings ||= SiteSetting.all_as_hash
+  end
   EVENT_BADGE_COLORS = { "create" => "success", "update" => "primary", "destroy" => "danger" }.freeze
 
   def event_badge_color(event)

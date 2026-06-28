@@ -33,7 +33,7 @@
             <tr>
               <td class="text-muted small"><%= rx.id %></td>
               <td class="text-muted small"><%= rx.created_at.strftime("%I:%M %p") %><br><small><%= rx.created_at.strftime("%b %d") %></small></td>
-              <td><%= rx.patient_profile.name %></td>
+              <td><%= rx.patient_profile&.name %></td>
               <td><%= rx.doctor_profile.display_name %></td>
               <td><%= rx.prescription_items.count %></td>
               <td><span class="badge bg-<%= rx.status_color %>"><%= rx.status.humanize %></span></td>

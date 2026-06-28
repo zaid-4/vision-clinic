@@ -1,0 +1,61 @@
+<% content_for :title, "Our Services" %>
+
+<%# Hero %>
+<section style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1d4ed8 100%);padding:5rem 0">
+  <div class="container text-center text-white py-3">
+    <span class="badge rounded-pill mb-3 px-3 py-2" style="background:rgba(255,255,255,.15);font-size:.8rem;letter-spacing:.05em">WHAT WE OFFER</span>
+    <h1 class="display-4 fw-bold mb-3">Eye Care Services</h1>
+    <p class="lead opacity-75 mx-auto" style="max-width:600px">
+      From routine eye exams to complex surgical procedures, we provide the full spectrum of ophthalmic care under one roof.
+    </p>
+  </div>
+</section>
+
+<%# Services grid %>
+<section class="py-5" style="background:#f8faff">
+  <div class="container">
+    <div class="row g-4">
+      <% @services.each do |svc| %>
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 border-0 shadow-sm service-card"
+               style="border-radius:16px;transition:transform .2s,box-shadow .2s;overflow:hidden">
+            <% if svc.image.attached? %>
+              <div style="height:200px;overflow:hidden">
+                <%= image_tag svc.image, class: "w-100 h-100", style: "object-fit:cover" %>
+              </div>
+            <% else %>
+              <div class="d-flex align-items-center justify-content-center"
+                   style="height:120px;background:linear-gradient(135deg,#eff6ff,#dbeafe)">
+                <i class="bi <%= svc.icon %>" style="font-size:3rem;color:#1d4ed8"></i>
+              </div>
+            <% end %>
+            <div class="card-body p-4">
+              <h4 class="fw-bold mb-2" style="color:#0f172a"><%= svc.title %></h4>
+              <% if svc.subtitle.present? %>
+                <p class="small fw-semibold text-muted mb-2"><%= svc.subtitle %></p>
+              <% end %>
+              <p class="text-muted mb-4"><%= svc.description.truncate(120) %></p>
+              <%= link_to service_path(svc.slug), class: "btn btn-primary rounded-pill btn-sm px-4" do %>
+                Learn More <i class="bi bi-arrow-right ms-1"></i>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<%# CTA %>
+<section class="py-5" style="background:linear-gradient(135deg,#0f172a,#1d4ed8)">
+  <div class="container text-center text-white">
+    <h2 class="fw-bold mb-3">Ready to Protect Your Vision?</h2>
+    <p class="lead opacity-75 mb-4">Book a consultation with our specialist doctors today.</p>
+    <%= link_to "Book an Appointment", new_user_registration_path,
+                class: "btn btn-light btn-lg rounded-pill px-5 fw-semibold", style: "color:#1d4ed8" %>
+  </div>
+</section>
+
+<style>
+  .service-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(29,78,216,.15) !important; }
+</style>

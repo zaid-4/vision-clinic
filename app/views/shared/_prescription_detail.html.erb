@@ -4,7 +4,14 @@
       <div class="card-body">
         <dl class="mb-0">
           <dt class="text-muted small">Patient</dt>
-          <dd><%= prescription.patient_profile.name %> <span class="text-muted small">(<%= prescription.patient_profile.patient_number %>)</span></dd>
+          <dd>
+            <%= prescription.patient_display_name %>
+            <% if prescription.patient_profile %>
+              <span class="text-muted small">(<%= prescription.patient_profile.patient_number %>)</span>
+            <% else %>
+              <span class="badge bg-warning text-dark ms-1">Walk-in</span>
+            <% end %>
+          </dd>
 
           <dt class="text-muted small">Doctor</dt>
           <dd><%= prescription.doctor_profile.display_name %></dd>

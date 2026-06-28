@@ -1,72 +1,103 @@
-# Vision Clinic
+# Vision Clinic EHR
 
-A Ruby on Rails monolith for clinic management + public CMS.
+A full-featured Electronic Health Record (EHR) system and clinic website built with Ruby on Rails. Includes patient management, doctor workflow, prescriptions, invoices, a public CMS, and a blog.
+
+> **Built by [Zaid Saeed](https://github.com/zaid-4)**
+
+---
+
+## Features
+
+### Public Website
+- Home page with services, doctors, stats, and blog posts
+- Dynamic **Services** pages (admin-managed, with images and rich text)
+- **CMS Pages** (About Us, Contact, etc.) with cover images
+- **Blog** with categories, tags, search, and rich text editor
+- Responsive design via Bootstrap 5
+
+### Clinical Workflow
+- **Appointments** — book, confirm, check-in, start, complete, cancel, no-show
+- **Prescriptions** — doctor writes Rx with line items per medicine; walk-in support
+- **Invoices** — line items with medicine selection, discount, status (draft → issued → paid)
+- **Patient Records** — doctor-authored notes with Action Text
+- **Pharmacy Queue** — pharmacist views and dispenses prescriptions
+- **Payments** — recorded against invoices
+
+### Administration
+- Multi-role access: `super_admin`, `admin`, `doctor`, `receptionist`, `pharmacist`, `patient`, `content_manager`
+- Admin dashboard with counts
+- Manage users, doctors, patients, medicines, appointments, invoices
+- Full CMS: pages, blog posts, categories, site settings
+- Dynamic services management (add/edit/delete with images)
+- Audit log powered by PaperTrail
+
+---
 
 ## Tech Stack
 
-- **Ruby** 3.4.7 / **Rails** 8.0.3
-- **PostgreSQL** 17
-- **ERB** views
-- **Bootstrap** 5 (via cssbundling-rails)
-- **Hotwire** (Turbo + Stimulus)
-- **Devise** — authentication
-- **Pundit** — authorization
-- **Active Storage** — file uploads (local disk, S3-compatible config ready)
-- **Action Text** — rich text (Trix editor)
-- **Action Mailer** — email (letter_opener in dev, SMTP in prod)
-- **pg_search** — full-text search
-- **Pagy** — pagination
-- **FriendlyId** — SEO-friendly slugs
-- **PaperTrail** — audit trail
+| Layer | Technology |
+|---|---|
+| Language | Ruby 3.4.7 |
+| Framework | Rails 8.0.3 |
+| Database | PostgreSQL 17 |
+| Frontend | ERB + Bootstrap 5 + Hotwire (Turbo + Stimulus) |
+| Auth | Devise (with lockable) |
+| Authorization | Pundit |
+| File uploads | Active Storage (disk in dev, S3-compatible in prod) |
+| Rich text | Action Text (Trix) |
+| Email | Action Mailer (letter_opener in dev, SMTP in prod) |
+| Pagination | Pagy 9 |
+| Slugs | FriendlyId |
+| Audit trail | PaperTrail |
+| Search | pg_search |
 
-## Setup
+---
+
+## Local Setup
 
 ```bash
-git clone <repo>
+# 1. Clone
+git clone https://github.com/zaid-4/vision_clinic.git
 cd vision_clinic
+
+# 2. Install dependencies
 bundle install
+
+# 3. Set up database
 rails db:create db:migrate db:seed
-yarn install          # if JS deps changed
-rails assets:build    # build Bootstrap CSS
+
+# 4. Build CSS (Bootstrap via Dart Sass)
+rails assets:build
+
+# 5. Start the server
+bin/dev          # runs Rails + CSS watcher together
 ```
 
-## Running the App
+Visit: **http://localhost:3000**
 
-```bash
-bin/dev              # starts Rails + CSS watcher together (recommended)
-# OR
-rails server         # Rails only
-```
+---
 
-Visit: http://localhost:3000
+## Default Accounts (development)
 
-## Sample Accounts
+All passwords: **`Password1!`**
 
-All development passwords: **Password1!**
+| Role | Email |
+|---|---|
+| Super Admin | superadmin@visionclinic.com |
+| Admin | admin@visionclinic.com |
+| Doctor | doctor@visionclinic.com |
+| Receptionist | reception@visionclinic.com |
+| Pharmacist | pharmacy@visionclinic.com |
+| Content Manager | content@visionclinic.com |
+| Patient | patient@visionclinic.com |
+| Patient 2 | patient2@visionclinic.com |
+| Patient 3 | patient3@visionclinic.com |
 
-| Role            | Email                         |
-|-----------------|-------------------------------|
-| Admin           | admin@visionclinic.com        |
-| Doctor          | doctor@visionclinic.com       |
-| Patient         | patient@visionclinic.com      |
-| Receptionist    | reception@visionclinic.com    |
-| Pharmacist      | pharmacy@visionclinic.com     |
-| Content Manager | content@visionclinic.com      |
+---
 
-## Database Commands
+## Environment Variables
 
-```bash
-rails db:create          # create databases
-rails db:migrate         # run pending migrations
-rails db:seed            # load seed data
-rails db:reset           # drop, create, migrate, seed
-```
-
-## Email Setup
-
-**Development:** Uses `letter_opener` — emails open automatically in your browser.
-
-**Production:** Set these environment variables (works with Gmail, Resend, Brevo, or any SMTP provider):
+### Email (required in production)
 
 ```bash
 SMTP_ADDRESS=smtp.gmail.com
@@ -80,28 +111,134 @@ DEFAULT_FROM_EMAIL=noreply@yourdomain.com
 APP_HOST=yourdomain.com
 ```
 
-## File Upload / Storage
+### File Storage (optional — defaults to local disk)
 
-**Development:** Active Storage uses local disk (`storage/` folder).
-
-**Production:** To enable S3-compatible storage, set these ENV vars and change `config.active_storage.service` to `:amazon` in `production.rb`:
+To use S3-compatible storage (Backblaze B2, Cloudflare R2, AWS S3, DigitalOcean Spaces):
 
 ```bash
 S3_ACCESS_KEY_ID=...
 S3_SECRET_ACCESS_KEY=...
 S3_REGION=us-east-1
 S3_BUCKET=your-bucket-name
-S3_ENDPOINT=https://...      # optional, for non-AWS (Spaces, R2, etc.)
-S3_FORCE_PATH_STYLE=false    # set true for MinIO
+S3_ENDPOINT=https://...        # for non-AWS providers
+S3_FORCE_PATH_STYLE=false
 ```
 
-## Current Limitations
+Then change `config.active_storage.service` to `:amazon` in `config/environments/production.rb`.
 
-- No online payments (offline/manual only)
-- No AI/semantic search (pg_search only)
-- No React or SPA frontend
-- Specific model PaperTrail auditing added in Phase 13
+### Rails
 
-## Phases
+```bash
+RAILS_MASTER_KEY=...           # from config/master.key
+SECRET_KEY_BASE=...            # auto-derived if master key is set
+DATABASE_URL=postgres://...    # full Postgres connection string
+```
 
-See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current progress.
+---
+
+## Deployment (Free — Render.com)
+
+Render is the recommended free deployment platform. It provides:
+- Free web service (Ruby/Rails supported natively)
+- Free PostgreSQL database (1 GB)
+- Free persistent disk for Active Storage uploads
+- Auto-deploy from GitHub on every push
+- CLI deployment via `render` CLI
+
+### Step 1 — Push to GitHub
+
+```bash
+git remote add origin https://github.com/zaid-4/vision_clinic.git
+git push -u origin main
+```
+
+### Step 2 — Create a Render account
+
+Go to [render.com](https://render.com) and sign up (free). Connect your GitHub account.
+
+### Step 3 — Deploy via Render CLI
+
+```bash
+# Install Render CLI
+brew install render
+
+# Login
+render login
+
+# Deploy (reads render.yaml if present, or prompts)
+render deploy
+```
+
+### Step 4 — Set environment variables on Render
+
+In the Render dashboard → your service → **Environment**, add:
+
+| Key | Value |
+|---|---|
+| `RAILS_ENV` | `production` |
+| `RAILS_MASTER_KEY` | (content of `config/master.key`) |
+| `DATABASE_URL` | (auto-set by Render if you link a Render Postgres) |
+| `SMTP_ADDRESS` | your SMTP server |
+| `SMTP_USERNAME` | your email |
+| `SMTP_PASSWORD` | your app password |
+
+### Step 5 — Run migrations
+
+In the Render dashboard → your service → **Shell**:
+
+```bash
+rails db:migrate db:seed
+```
+
+### Alternative: Railway.app
+
+[Railway](https://railway.app) is another free option with a similar flow — connect GitHub, add Postgres plugin, set env vars, deploy.
+
+---
+
+## Should the repo be public or private?
+
+**Recommendation: Private**, at least initially.
+
+- The repo contains `config/credentials.yml.enc`. Although it's encrypted and safe to commit, the master key (`config/master.key`) must **never** be committed (it's in `.gitignore`).
+- Patient data and medical records are sensitive — even if no real data is in the repo, keeping it private is good practice.
+- You can make it public later once you've audited for any hardcoded secrets.
+
+If you make it public, verify:
+```bash
+git log --all --full-history -- config/master.key   # should be empty
+grep -r "password\|secret\|key" config/ --include="*.rb" | grep -v "encrypted\|#"
+```
+
+---
+
+## Database Commands
+
+```bash
+rails db:create          # create dev + test DBs
+rails db:migrate         # run pending migrations
+rails db:seed            # load seed data (medicines, services, pages, users)
+rails db:reset           # drop → create → migrate → seed
+```
+
+---
+
+## Project Structure
+
+```
+app/
+  controllers/
+    admin/          # Admin namespace (users, appointments, invoices, services, pages...)
+    doctor/         # Doctor namespace (appointments, patients, prescriptions)
+    patient/        # Patient namespace (appointments, records, prescriptions, invoices)
+    reception/      # Reception namespace (appointments, patients, invoices)
+    pharmacy/       # Pharmacy namespace (prescriptions, medicines)
+  models/           # AR models (User, PatientProfile, Appointment, Prescription, Invoice...)
+  views/            # ERB templates per namespace
+  javascript/
+    controllers/    # Stimulus controllers (select_search, invoice_item, etc.)
+  policies/         # Pundit policies per model
+db/
+  migrate/          # All migrations
+  seeds.rb          # Full seed data
+```

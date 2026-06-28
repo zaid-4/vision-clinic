@@ -1,0 +1,98 @@
+<%= form_with model: [:admin, service], local: true, data: { enctype: "multipart/form-data" } do |f| %>
+  <% if service.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% service.errors.full_messages.each do |m| %><li><%= m %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+            <%= f.text_field :title, class: "form-control #{service.errors[:title].any? ? 'is-invalid' : ''}" %>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Subtitle <span class="text-muted small">(shown under title in hero)</span></label>
+            <%= f.text_field :subtitle, class: "form-control", placeholder: "e.g. Advanced care for your vision" %>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Short Description <span class="text-danger">*</span></label>
+            <%= f.text_area :description, class: "form-control", rows: 3,
+                  placeholder: "2-3 sentences shown on the services card and intro." %>
+            <div class="form-text">Shown on the services index page and home page card.</div>
+          </div>
+          <div class="mb-0">
+            <label class="form-label fw-semibold">Full Content <span class="text-muted small">(shown on service detail page)</span></label>
+            <%= f.rich_text_area :body, class: "form-control" %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white fw-semibold">Settings</div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Bootstrap Icon Class</label>
+            <%= f.text_field :icon, class: "form-control font-monospace",
+                  placeholder: "bi-eye, bi-capsule, bi-heart-pulse..." %>
+            <div class="form-text">
+              Find icons at <a href="https://icons.getbootstrap.com" target="_blank">icons.getbootstrap.com</a>
+            </div>
+            <div class="mt-2">
+              <span class="text-muted small">Preview: </span>
+              <i class="bi" id="icon-preview" style="font-size:1.5rem;color:#1d4ed8"></i>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Display Order</label>
+            <%= f.number_field :position, class: "form-control", min: 0 %>
+            <div class="form-text">Lower number = shown first.</div>
+          </div>
+          <div class="form-check form-switch">
+            <%= f.check_box :published, class: "form-check-input" %>
+            <label class="form-check-label">Published (visible on public site)</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white fw-semibold">Service Image</div>
+        <div class="card-body">
+          <%= f.file_field :image, accept: "image/*", class: "form-control" %>
+          <div class="form-text">Used as hero background and card image.</div>
+          <% if service.image.attached? %>
+            <div class="mt-2">
+              <%= image_tag service.image, class: "img-fluid rounded border mt-1",
+                    style: "max-height:140px;object-fit:cover;width:100%" %>
+              <span class="text-muted small d-block mt-1">Current image</span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= f.submit service.new_record? ? "Create Service" : "Update Service",
+              class: "btn btn-primary flex-grow-1" %>
+        <%= link_to "Cancel", admin_services_path, class: "btn btn-outline-secondary" %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<script>
+  const iconInput  = document.querySelector("input[name='service[icon]']")
+  const iconEl     = document.getElementById("icon-preview")
+  if (iconInput && iconEl) {
+    function updateIcon() {
+      iconEl.className = "bi " + iconInput.value.trim()
+    }
+    iconInput.addEventListener("input", updateIcon)
+    updateIcon()
+  }
+</script>

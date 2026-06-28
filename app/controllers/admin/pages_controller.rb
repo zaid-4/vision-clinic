@@ -40,6 +40,10 @@ class Admin::PagesController < Admin::BaseController
 
   def destroy
     authorize @page
+    if %w[about-us contact].include?(@page.slug)
+      redirect_to admin_pages_path, alert: "\"#{@page.title}\" is a system page and cannot be deleted."
+      return
+    end
     @page.destroy
     redirect_to admin_pages_path, notice: "Page deleted."
   end
@@ -47,7 +51,7 @@ class Admin::PagesController < Admin::BaseController
   private
 
   def set_page
-    @page = Page.find(params[:id])
+    @page = Page.friendly.find(params[:id])
   end
 
   def page_params

@@ -3,6 +3,7 @@ class Page < ApplicationRecord
   friendly_id :title, use: :slugged
 
   has_rich_text :body
+  has_one_attached :cover_image
 
   validates :title, presence: true, uniqueness: { case_sensitive: false }
 

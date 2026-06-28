@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   get "blog/search",          to: "blog_search#index",  as: :blog_search
   get "blog/category/:slug",  to: "blog_posts#index",   as: :blog_category
   resources :pages,           only: [ :show ],           param: :slug
+  resources :services,        only: [ :index, :show ],   param: :slug
 
   namespace :admin do
     resource :dashboard, only: [ :show ]
@@ -28,9 +29,16 @@ Rails.application.routes.draw do
     resources :patient_profiles do
       resources :patient_records
     end
-    resources :prescriptions
+    resources :prescriptions do
+      member { get :print }
+    end
     resources :medicines
-    resources :invoices, only: [ :index, :show, :destroy ]
+    resources :invoices do
+      member do
+        patch :adjust
+        get   :print
+      end
+    end
     resources :payments, only: [ :index, :show ]
     resources :blog_posts do
       member do
@@ -41,6 +49,7 @@ Rails.application.routes.draw do
     resources :blog_categories
     resources :blog_tags
     resources :pages
+    resources :services
     resource  :site_settings, only: [:show, :update]
     get "audit_log", to: "audit_log#index", as: :audit_log
   end

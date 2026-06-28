@@ -54,7 +54,7 @@ class Admin::MedicinesController < Admin::BaseController
 
   def medicine_params
     params.require(:medicine).permit(
-      :name, :generic_name, :unit, :category, :stock_quantity, :active
+      :name, :generic_name, :unit, :category, :stock_quantity, :price_rupees, :active, :image
     )
   end
 end

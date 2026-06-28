@@ -1,0 +1,9 @@
+<% content_for :title, "Edit Service" %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Edit: <%= @service.title %></h4>
+  <div class="d-flex gap-2">
+    <%= link_to "View Public Page", service_path(@service.slug), target: "_blank", class: "btn btn-outline-primary btn-sm" %>
+    <%= link_to "Back", admin_services_path, class: "btn btn-outline-secondary btn-sm" %>
+  </div>
+</div>
+<%= render "form", service: @service %>

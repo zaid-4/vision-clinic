@@ -1,11 +1,15 @@
 <% content_for :title, "Invoice ##{@invoice.id}" %>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
   <div>
-    <h4 class="fw-bold mb-0">Invoice #<%= @invoice.id %></h4>
+    <h4 class="fw-bold mb-1">Invoice #<%= @invoice.id %></h4>
     <span class="badge bg-<%= @invoice.status_color %>"><%= @invoice.status.humanize %></span>
   </div>
-  <div class="d-flex gap-2">
+  <div class="d-flex gap-2 flex-wrap">
+    <%= link_to print_admin_invoice_path(@invoice), target: "_blank",
+                class: "btn btn-primary btn-sm" do %>
+      <i class="bi bi-printer me-1"></i> Print / Download
+    <% end %>
     <% if policy(@invoice).destroy? %>
       <%= button_to "Delete", admin_invoice_path(@invoice), method: :delete,
           class: "btn btn-outline-danger btn-sm",
@@ -16,3 +20,31 @@
 </div>
 
 <%= render "shared/invoice_detail", invoice: @invoice, payments: @payments %>
+
+<%# Discount / Adjustment form %>
+<% if @invoice.draft? || @invoice.issued? %>
+  <div class="card border-0 shadow-sm mt-4" style="max-width:480px">
+    <div class="card-header bg-white fw-semibold">
+      <i class="bi bi-percent me-2 text-primary"></i>Adjust Discount / Notes
+    </div>
+    <div class="card-body">
+      <%= form_with url: adjust_admin_invoice_path(@invoice), method: :patch, local: true do |f| %>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Discount Amount (Rs)</label>
+          <div class="input-group">
+            <span class="input-group-text">Rs</span>
+            <input type="number" name="discount_rupees" class="form-control"
+                   value="<%= @invoice.discount_rupees.to_i %>" min="0" step="1"
+                   max="<%= @invoice.subtotal_rupees.to_i %>">
+          </div>
+          <div class="form-text">Current subtotal: Rs <%= number_with_delimiter(@invoice.subtotal_rupees.to_i) %></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Notes</label>
+          <textarea name="notes" class="form-control" rows="2"><%= @invoice.notes %></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Apply Adjustment</button>
+      <% end %>
+    </div>
+  </div>
+<% end %>
