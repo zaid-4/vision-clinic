@@ -6,7 +6,7 @@ class Reception::BaseController < ApplicationController
   private
 
   def require_receptionist!
-    unless current_user.receptionist? || current_user.admin?
+    unless current_user.receptionist? || current_user.admin? || current_user.super_admin?
       flash[:alert] = "Access denied."
       redirect_to root_path
     end

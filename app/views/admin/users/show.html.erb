@@ -1,0 +1,54 @@
+<% content_for :title, @user.name %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="d-flex align-items-center gap-2">
+    <%= link_to "Users", admin_users_path, class: "text-muted text-decoration-none" %>
+    <span class="text-muted">/</span>
+    <span class="fw-semibold"><%= @user.name %></span>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to "Edit", edit_admin_user_path(@user), class: "btn btn-sm btn-outline-primary" %>
+    <%= button_to "Delete", admin_user_path(@user), method: :delete,
+        class: "btn btn-sm btn-outline-danger",
+        form: { data: { turbo_confirm: "Delete #{@user.name}? This cannot be undone." } } %>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm text-center p-4">
+      <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold mx-auto mb-3" style="width:80px;height:80px;font-size:1.5rem">
+        <%= @user.name.first.upcase %>
+      </div>
+      <h5 class="fw-bold mb-1"><%= @user.name %></h5>
+      <span class="badge bg-secondary text-capitalize"><%= @user.role.humanize %></span>
+      <div class="mt-2">
+        <span class="badge bg-<%= @user.active? ? 'success' : 'danger' %>">
+          <%= @user.active? ? "Active" : "Inactive" %>
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted">Email</dt>
+          <dd class="col-sm-8"><%= @user.email %></dd>
+          <dt class="col-sm-4 text-muted">Phone</dt>
+          <dd class="col-sm-8"><%= @user.phone.presence || "—" %></dd>
+          <dt class="col-sm-4 text-muted">Joined</dt>
+          <dd class="col-sm-8"><%= @user.created_at.strftime("%d %b %Y") %></dd>
+          <% if @user.doctor? && @user.doctor_profile %>
+            <dt class="col-sm-4 text-muted">Specialization</dt>
+            <dd class="col-sm-8"><%= @user.doctor_profile.specialization %></dd>
+          <% end %>
+          <% if @user.patient? && @user.patient_profile %>
+            <dt class="col-sm-4 text-muted">Patient #</dt>
+            <dd class="col-sm-8"><%= @user.patient_profile.patient_number %></dd>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>

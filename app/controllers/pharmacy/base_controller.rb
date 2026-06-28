@@ -6,7 +6,7 @@ class Pharmacy::BaseController < ApplicationController
   private
 
   def require_pharmacist!
-    unless current_user.pharmacist? || current_user.admin?
+    unless current_user.pharmacist? || current_user.admin? || current_user.super_admin?
       flash[:alert] = "Access denied."
       redirect_to root_path
     end

@@ -8,6 +8,7 @@ module ApplicationHelper
 
   def dashboard_path_for(user)
     case user.role
+    when "super_admin"   then admin_dashboard_path
     when "admin"         then admin_dashboard_path
     when "doctor"        then doctor_dashboard_path
     when "patient"       then patient_dashboard_path

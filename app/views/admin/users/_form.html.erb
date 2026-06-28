@@ -1,0 +1,60 @@
+<%= form_with model: [:admin, user], class: "needs-validation" do |f| %>
+  <% if user.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% user.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= f.label :name, class: "form-label fw-semibold" %>
+          <%= f.text_field :name, class: "form-control #{'is-invalid' if user.errors[:name].any?}" %>
+          <div class="invalid-feedback"><%= user.errors[:name].first %></div>
+        </div>
+        <div class="col-md-6">
+          <%= f.label :email, class: "form-label fw-semibold" %>
+          <%= f.email_field :email, class: "form-control #{'is-invalid' if user.errors[:email].any?}" %>
+          <div class="invalid-feedback"><%= user.errors[:email].first %></div>
+        </div>
+        <div class="col-md-6">
+          <%= f.label :phone, class: "form-label fw-semibold" %>
+          <%= f.text_field :phone, class: "form-control" %>
+        </div>
+        <div class="col-md-6">
+          <%= f.label :role, class: "form-label fw-semibold" %>
+          <%= f.select :role,
+              User.roles.keys.map { |r| [r.humanize, r] },
+              {},
+              class: "form-select #{'is-invalid' if user.errors[:role].any?}" %>
+          <div class="invalid-feedback"><%= user.errors[:role].first %></div>
+        </div>
+        <div class="col-md-6">
+          <%= f.label :password, class: "form-label fw-semibold" %>
+          <%= f.password_field :password, class: "form-control", autocomplete: "new-password" %>
+          <% if user.persisted? %>
+            <div class="form-text text-muted">Leave blank to keep current password.</div>
+          <% end %>
+        </div>
+        <div class="col-md-6">
+          <%= f.label :password_confirmation, class: "form-label fw-semibold" %>
+          <%= f.password_field :password_confirmation, class: "form-control", autocomplete: "new-password" %>
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <%= f.check_box :active, class: "form-check-input", role: "switch" %>
+            <%= f.label :active, "Active account", class: "form-check-label" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= f.submit user.new_record? ? "Create User" : "Update User", class: "btn btn-primary" %>
+    <%= link_to "Cancel", admin_users_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

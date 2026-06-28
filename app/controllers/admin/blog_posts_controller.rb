@@ -63,7 +63,7 @@ class Admin::BlogPostsController < Admin::BaseController
   private
 
   def set_post
-    @post = BlogPost.find(params[:id])
+    @post = BlogPost.friendly.find(params[:id])
   end
 
   def load_form_data

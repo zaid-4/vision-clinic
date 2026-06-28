@@ -8,13 +8,15 @@ class ApplicationPolicy
     @record = record
   end
 
-  def index?   = user.admin?
-  def show?    = user.admin?
-  def create?  = user.admin?
+  def super_admin? = user&.super_admin?
+
+  def index?   = user.admin?   || super_admin?
+  def show?    = user.admin?   || super_admin?
+  def create?  = user.admin?   || super_admin?
   def new?     = create?
-  def update?  = user.admin?
+  def update?  = user.admin?   || super_admin?
   def edit?    = update?
-  def destroy? = user.admin?
+  def destroy? = user.admin?   || super_admin?
 
   class Scope
     def initialize(user, scope)

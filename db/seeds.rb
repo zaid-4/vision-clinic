@@ -3,6 +3,14 @@
 
 puts "Seeding users..."
 
+superadmin = User.find_or_create_by!(email: "superadmin@visionclinic.com") do |u|
+  u.name     = "Super Admin"
+  u.password = "Password1!"
+  u.role     = :super_admin
+  u.active   = true
+end
+puts "  super_admin: #{superadmin.email}"
+
 admin = User.find_or_create_by!(email: "admin@visionclinic.com") do |u|
   u.name     = "Admin User"
   u.password = "Password1!"

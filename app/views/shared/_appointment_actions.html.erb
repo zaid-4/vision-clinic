@@ -1,35 +1,35 @@
 <%# locals: (appointment:, namespace:, policy:) %>
 <div class="d-flex flex-wrap gap-1">
   <% if policy.confirm? && appointment.requested? %>
-    <%= button_to "Confirm", send(:"#{namespace}_appointment_confirm_path", appointment),
+    <%= button_to "Confirm", send(:"confirm_#{namespace}_appointment_path", appointment),
           method: :patch, class: "btn btn-sm btn-primary",
           data: { turbo_confirm: "Confirm this appointment?" } %>
   <% end %>
 
   <% if policy.check_in? && appointment.can_check_in? %>
-    <%= button_to "Check In", send(:"#{namespace}_appointment_check_in_path", appointment),
+    <%= button_to "Check In", send(:"check_in_#{namespace}_appointment_path", appointment),
           method: :patch, class: "btn btn-sm btn-info text-white" %>
   <% end %>
 
   <% if policy.start? && appointment.can_start_consultation? %>
-    <%= button_to "Start Consultation", send(:"#{namespace}_appointment_start_path", appointment),
+    <%= button_to "Start Consultation", send(:"start_#{namespace}_appointment_path", appointment),
           method: :patch, class: "btn btn-sm btn-success" %>
   <% end %>
 
   <% if policy.complete? && appointment.can_complete? %>
-    <%= button_to "Complete", send(:"#{namespace}_appointment_complete_path", appointment),
+    <%= button_to "Complete", send(:"complete_#{namespace}_appointment_path", appointment),
           method: :patch, class: "btn btn-sm btn-secondary",
           data: { turbo_confirm: "Mark appointment as completed?" } %>
   <% end %>
 
   <% if policy.no_show? && appointment.confirmed? %>
-    <%= button_to "No Show", send(:"#{namespace}_appointment_no_show_path", appointment),
+    <%= button_to "No Show", send(:"no_show_#{namespace}_appointment_path", appointment),
           method: :patch, class: "btn btn-sm btn-dark",
           data: { turbo_confirm: "Mark as no-show?" } %>
   <% end %>
 
   <% if policy.cancel? && appointment.cancellable? %>
-    <%= button_to "Cancel", send(:"#{namespace}_appointment_cancel_path", appointment),
+    <%= button_to "Cancel", send(:"cancel_#{namespace}_appointment_path", appointment),
           method: :patch, class: "btn btn-sm btn-outline-danger",
           data: { turbo_confirm: "Cancel this appointment?" } %>
   <% end %>

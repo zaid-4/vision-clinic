@@ -6,7 +6,7 @@ class Admin::BaseController < ApplicationController
   private
 
   def require_admin!
-    unless current_user.admin? || current_user.content_manager?
+    unless current_user.admin? || current_user.content_manager? || current_user.super_admin?
       flash[:alert] = "Access denied."
       redirect_to root_path
     end

@@ -11,7 +11,8 @@ class User < ApplicationRecord
     patient: 2,
     receptionist: 3,
     pharmacist: 4,
-    content_manager: 5
+    content_manager: 5,
+    super_admin: 6
   }
 
   has_one  :doctor_profile,  dependent: :destroy

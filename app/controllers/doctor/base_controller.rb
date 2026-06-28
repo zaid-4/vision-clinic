@@ -6,7 +6,7 @@ class Doctor::BaseController < ApplicationController
   private
 
   def require_doctor!
-    unless current_user.doctor? || current_user.admin?
+    unless current_user.doctor? || current_user.admin? || current_user.super_admin?
       flash[:alert] = "Access denied."
       redirect_to root_path
     end

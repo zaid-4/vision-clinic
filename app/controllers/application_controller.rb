@@ -18,6 +18,7 @@ class ApplicationController < ActionController::Base
 
   def after_sign_in_path_for(resource)
     case resource.role
+    when "super_admin"     then admin_dashboard_path
     when "admin"           then admin_dashboard_path
     when "doctor"          then doctor_dashboard_path
     when "patient"         then patient_dashboard_path
