@@ -1,6 +1,19 @@
 class BlogPost < ApplicationRecord
+  include PgSearch::Model
+
   extend FriendlyId
   friendly_id :title, use: :slugged
+
+  pg_search_scope :search_full_text,
+    against: { title: "A", excerpt: "B" },
+    associated_against: {
+      blog_category: :name,
+      blog_tags: :name
+    },
+    using: {
+      tsearch: { dictionary: "english", prefix: true },
+      trigram: { threshold: 0.1 }
+    }
 
   belongs_to :author, class_name: "User"
   belongs_to :blog_category, optional: true

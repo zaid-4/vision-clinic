@@ -3,9 +3,8 @@ class BlogSearchController < ApplicationController
     @query = params[:q].to_s.strip
     @posts = if @query.present?
                BlogPost.published
-                       .where("title ILIKE ? OR excerpt ILIKE ?", "%#{@query}%", "%#{@query}%")
-                       .includes(:author, :blog_category)
-                       .order(published_at: :desc)
+                       .search_full_text(@query)
+                       .includes(:author, :blog_category, :blog_tags)
              else
                BlogPost.none
              end

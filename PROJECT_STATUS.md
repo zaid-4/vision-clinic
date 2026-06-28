@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 9 - Blog search with pg_search (next up)
+Phase 10 - Public CMS pages/sections/settings (next up)
 
 ## Setup Commands Used
 
@@ -27,7 +27,7 @@ Phase 9 - Blog search with pg_search (next up)
 - [x] Phase 6 - Prescriptions, medicines, pharmacy workflow
 - [x] Phase 7 - Offline invoices and payments
 - [x] Phase 8 - Blogs, categories, tags, publishing workflow
-- [ ] Phase 9 - Blog search with pg_search
+- [x] Phase 9 - Blog search with pg_search
 - [ ] Phase 10 - Public CMS pages/sections/settings
 - [ ] Phase 11 - Active Storage uploads and Action Text polish
 - [ ] Phase 12 - Email setup and documentation
@@ -156,14 +156,22 @@ Phase 9 - Blog search with pg_search (next up)
 - Basic ILIKE search in BlogSearchController (Phase 9 upgrades to pg_search)
 - Seeds: 3 categories, 3 tags, 1 published sample post
 
+## Completed In Phase 9 (pg_search)
+
+**Phase 9 — pg_search:**
+- Enabled `pg_trgm` and `unaccent` PostgreSQL extensions via migration
+- Added `include PgSearch::Model` to `BlogPost`
+- `pg_search_scope :search_full_text` — title (A), excerpt (B), category name,
+  tag names; using tsearch (English dictionary, prefix) + trigram (threshold 0.1)
+- `BlogSearchController` now uses `.search_full_text` instead of ILIKE
+- Search form added to public blog index page
+
 ## Next Recommended Task
 
-**Phase 9 — Blog Search with pg_search:**
-- Add `include PgSearch::Model` to BlogPost
-- `pg_search_scope :search_full_text, against: { title: 'A', excerpt: 'B' },
-   using: { tsearch: { dictionary: 'english', prefix: true } }`
-- Also search body via Action Text's `action_text_rich_texts` table join
-- Replace ILIKE in BlogSearchController with `.search_full_text(query)`
-- Add search bar to blog layout/header
-
-Phase 10 is CMS pages (after Phase 9).
+**Phase 10 — Public CMS Pages:**
+- `Page` model (title, slug via FriendlyId, body via Action Text, published boolean)
+- `SiteSetting` model (key string, value text, setting_type: string/text/boolean)
+- Admin CRUD for pages and site settings
+- Public `PagesController` renders pages at `GET /pages/:slug`
+- SiteSettings used to store clinic name, tagline, contact info, social links
+- Seed a few default pages (About, Contact, Services) and settings
