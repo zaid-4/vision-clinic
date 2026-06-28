@@ -1,9 +1,9 @@
 <% content_for :title, @post.title %>
 
 <%# Hero with cover image or gradient %>
-<% if @post.cover_image.attached? %>
+<% if (post_hero = record_image_url(@post, field: :cover_image)) %>
   <div style="position:relative;max-height:420px;overflow:hidden">
-    <%= image_tag @post.cover_image, class: "w-100", style: "max-height:420px;object-fit:cover;display:block" %>
+    <%= image_tag post_hero, class: "w-100", style: "max-height:420px;object-fit:cover;display:block" %>
     <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6) 0%,transparent 60%)"></div>
   </div>
 <% else %>
@@ -76,8 +76,8 @@
           <% @related.each do |related| %>
             <div class="col-md-4">
               <div class="card border-0 shadow-sm h-100">
-                <% if related.cover_image.attached? %>
-                  <%= image_tag related.cover_image, class: "card-img-top", style: "height:120px;object-fit:cover" %>
+                <% if (rel_img = record_image_url(related, field: :cover_image)) %>
+                  <%= image_tag rel_img, class: "card-img-top", style: "height:120px;object-fit:cover" %>
                 <% else %>
                   <div style="height:80px;background:linear-gradient(135deg,#dbeafe,#bfdbfe)"></div>
                 <% end %>

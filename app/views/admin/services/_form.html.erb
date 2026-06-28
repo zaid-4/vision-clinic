@@ -64,15 +64,9 @@
       <div class="card border-0 shadow-sm mb-3">
         <div class="card-header bg-white fw-semibold">Service Image</div>
         <div class="card-body">
-          <%= f.file_field :image, accept: "image/*", class: "form-control" %>
-          <div class="form-text">Used as hero background and card image.</div>
-          <% if service.image.attached? %>
-            <div class="mt-2">
-              <%= image_tag service.image, class: "img-fluid rounded border mt-1",
-                    style: "max-height:140px;object-fit:cover;width:100%" %>
-              <span class="text-muted small d-block mt-1">Current image</span>
-            </div>
-          <% end %>
+          <%= render "shared/image_field", f: f, record: service,
+                url_attr: :image_url, file_attr: :image, remove_attr: "remove_image",
+                label: nil %>
         </div>
       </div>
 

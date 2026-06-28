@@ -2,8 +2,8 @@
 
 <%# Hero — uses cover image as background if available %>
 <section style="position:relative;overflow:hidden;min-height:320px">
-  <% if @page.cover_image.attached? %>
-    <div style="position:absolute;inset:0;background-image:url('<%= url_for(@page.cover_image) %>');background-size:cover;background-position:center top"></div>
+  <% if (pg_img = record_image_url(@page, field: :cover_image)) %>
+    <div style="position:absolute;inset:0;background-image:url('<%= pg_img %>');background-size:cover;background-position:center top"></div>
     <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(15,23,42,.88) 0%,rgba(29,78,216,.78) 100%)"></div>
   <% else %>
     <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1d4ed8 100%)"></div>

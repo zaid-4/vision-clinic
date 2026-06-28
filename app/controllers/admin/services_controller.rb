@@ -23,6 +23,7 @@ class Admin::ServicesController < Admin::BaseController
   def edit; end
 
   def update
+    @service.image.purge if params[:service][:remove_image] == "1"
     if @service.update(service_params)
       redirect_to admin_services_path, notice: "Service updated."
     else
@@ -43,7 +44,7 @@ class Admin::ServicesController < Admin::BaseController
 
   def service_params
     params.require(:service).permit(
-      :title, :subtitle, :description, :icon, :published, :position, :image, :body
+      :title, :subtitle, :description, :icon, :published, :position, :image, :image_url, :body
     )
   end
 end

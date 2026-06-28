@@ -30,6 +30,7 @@ class Admin::MedicinesController < Admin::BaseController
 
   def update
     authorize @medicine
+    @medicine.image.purge if params[:medicine][:remove_image] == "1"
     if @medicine.update(medicine_params)
       redirect_to admin_medicine_path(@medicine), notice: "Medicine updated."
     else
@@ -54,7 +55,7 @@ class Admin::MedicinesController < Admin::BaseController
 
   def medicine_params
     params.require(:medicine).permit(
-      :name, :generic_name, :unit, :category, :stock_quantity, :price_rupees, :active, :image
+      :name, :generic_name, :unit, :category, :stock_quantity, :price_rupees, :active, :image, :image_url
     )
   end
 end

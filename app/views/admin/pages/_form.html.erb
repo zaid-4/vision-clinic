@@ -18,6 +18,12 @@
       </div>
 
       <div class="mb-3">
+        <%= render "shared/image_field", f: f, record: page,
+              url_attr: :cover_image_url, file_attr: :cover_image,
+              remove_attr: "remove_cover_image", label: "Cover Image (hero background)" %>
+      </div>
+
+      <div class="mb-3">
         <%= f.label :body, class: "form-label fw-semibold" %>
         <%= f.rich_text_area :body %>
       </div>

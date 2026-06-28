@@ -50,9 +50,9 @@
               <div class="col-12">
                 <div class="card border-0 shadow-sm overflow-hidden">
                   <div class="row g-0">
-                    <% if post.cover_image.attached? %>
+                    <% if (feat_img = record_image_url(post, field: :cover_image)) %>
                       <div class="col-md-5">
-                        <%= image_tag post.cover_image, class: "img-fluid h-100", style: "object-fit:cover;max-height:280px" %>
+                        <%= image_tag feat_img, class: "img-fluid h-100", style: "object-fit:cover;max-height:280px" %>
                       </div>
                       <div class="col-md-7">
                     <% else %>
@@ -92,8 +92,8 @@
               <%# Regular cards %>
               <div class="col-md-6">
                 <div class="card border-0 shadow-sm h-100 overflow-hidden">
-                  <% if post.cover_image.attached? %>
-                    <%= image_tag post.cover_image, class: "card-img-top", style: "height:180px;object-fit:cover" %>
+                  <% if (card_img = record_image_url(post, field: :cover_image)) %>
+                    <%= image_tag card_img, class: "card-img-top", style: "height:180px;object-fit:cover" %>
                   <% else %>
                     <div style="height:100px;background:linear-gradient(135deg,#f0f9ff,#dbeafe)"></div>
                   <% end %>

@@ -34,6 +34,7 @@ class Admin::BlogPostsController < Admin::BaseController
 
   def update
     authorize @post
+    @post.cover_image.purge if params[:blog_post][:remove_cover_image] == "1"
     if @post.update(post_params)
       redirect_to admin_blog_post_path(@post), notice: "Post updated."
     else
@@ -73,7 +74,7 @@ class Admin::BlogPostsController < Admin::BaseController
 
   def post_params
     params.require(:blog_post).permit(
-      :title, :excerpt, :blog_category_id, :body, :status, :cover_image,
+      :title, :excerpt, :blog_category_id, :body, :status, :cover_image, :cover_image_url,
       blog_tag_ids: []
     )
   end

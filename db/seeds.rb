@@ -458,21 +458,17 @@ blog_posts_data = [
 ]
 
 blog_posts_data.each do |data|
-  next if BlogPost.exists?(title: data[:title])
+  tags          = data.delete(:tags)
+  body_html     = data.delete(:body)
+  cover_img_url = data.delete(:image_url)
 
-  tags       = data.delete(:tags)
-  image_url  = data.delete(:image_url)
-  body_html  = data.delete(:body)
-
-  post = BlogPost.create!(data)
+  post = BlogPost.find_or_initialize_by(title: data[:title])
+  data[:cover_image_url] = cover_img_url if cover_img_url && post.cover_image_url.blank?
+  post.assign_attributes(data)
+  post.save!
   post.body = body_html
   post.save!
-  post.blog_tags << tags
-
-  if image_url.present?
-    puts "    Downloading cover image for '#{post.title}'..."
-    attach_image_from_url(post, :cover_image, image_url)
-  end
+  post.blog_tags = tags if post.blog_tags.empty?
 
   puts "  ✓ #{post.title}"
 end
@@ -496,7 +492,7 @@ puts "Seeding medicines..."
   med.save!
 end
 
-# Attach images to medicines (medicine bottle / capsule images from Unsplash)
+# Set image_url directly (no file downloads needed)
 medicine_images = {
   "Maxitrol"        => "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80",
   "Timolol"         => "https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=400&q=80",
@@ -508,11 +504,8 @@ medicine_images = {
   "Prednisolone"    => "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80",
 }
 Medicine.all.each do |med|
-  next if med.image.attached?
   url = medicine_images[med.name]
-  next unless url
-  puts "    Attaching image to #{med.name}..."
-  attach_image_from_url(med, :image, url)
+  med.update_column(:image_url, url) if url && med.image_url.blank?
 end
 puts "  #{Medicine.count} medicines seeded"
 
@@ -582,33 +575,25 @@ services_data = [
 ]
 
 services_data.each do |data|
-  image_url = data.delete(:image_url)
   body_html = data.delete(:body)
   svc = Service.find_or_initialize_by(title: data[:title])
-  svc.assign_attributes(data)
+  svc.assign_attributes(data)  # image_url is now a real column
   svc.save!
   svc.body = body_html
   svc.save!
-  if image_url.present? && !svc.image.attached?
-    puts "    Downloading image for '#{svc.title}'..."
-    attach_image_from_url(svc, :image, image_url)
-  end
   puts "  ✓ #{svc.title}"
 end
 puts "  #{Service.count} services seeded"
 
-puts "Attaching cover images to pages..."
+puts "Setting cover image URLs for pages..."
 page_images = {
   "About Us" => "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=1200&q=80",
   "Services" => "https://images.unsplash.com/photo-1551601651-2a8555f1a136?w=1200&q=80",
   "Contact"  => "https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=1200&q=80",
 }
 Page.all.each do |page|
-  next if page.cover_image.attached?
   url = page_images[page.title]
-  next unless url
-  puts "    Downloading cover for '#{page.title}'..."
-  attach_image_from_url(page, :cover_image, url)
+  page.update_column(:cover_image_url, url) if url && page.cover_image_url.blank?
 end
 
 puts "Seeding site settings..."

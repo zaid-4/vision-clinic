@@ -1,0 +1,90 @@
+<%#
+  Params:
+    f           – form builder
+    record      – model instance (e.g. @medicine)
+    url_attr    – symbol for the URL column  (:image_url | :cover_image_url)
+    file_attr   – symbol for the AS attachment (:image | :cover_image)
+    remove_attr – string key for the remove checkbox ("remove_image" | "remove_cover_image")
+    label       – optional string label (default: "Image"); pass false/nil to suppress
+%>
+<% lbl        = local_assigns.fetch(:label, "Image") %>
+<% current_img = record_image_url(record, field: file_attr) %>
+<% has_file    = record.try(file_attr)&.attached? %>
+<% mode        = has_file ? "file" : "url" %>
+<% uid         = "#{f.object_name}_#{file_attr}" %>
+
+<% if lbl %><label class="form-label fw-semibold"><%= lbl %></label><% end %>
+
+<% if current_img %>
+  <div class="border rounded p-2 mb-2 d-flex align-items-center gap-3" id="<%= uid %>_preview_box">
+    <%= image_tag current_img,
+          style: "width:72px;height:72px;object-fit:cover;border-radius:6px;flex-shrink:0",
+          alt: "Current image" %>
+    <span class="small text-muted">Current image</span>
+  </div>
+<% end %>
+
+<div class="btn-group btn-group-sm w-100 mb-2" role="group">
+  <input type="radio" class="btn-check" name="<%= uid %>_mode" id="<%= uid %>_url_mode"
+         value="url" <%= "checked" if mode == "url" %> autocomplete="off">
+  <label class="btn btn-outline-secondary" for="<%= uid %>_url_mode">
+    <i class="bi bi-link-45deg"></i> Link (URL)
+  </label>
+  <input type="radio" class="btn-check" name="<%= uid %>_mode" id="<%= uid %>_file_mode"
+         value="file" <%= "checked" if mode == "file" %> autocomplete="off">
+  <label class="btn btn-outline-secondary" for="<%= uid %>_file_mode">
+    <i class="bi bi-upload"></i> Upload file
+  </label>
+</div>
+
+<div id="<%= uid %>_url_panel" class="<%= mode == "file" ? "d-none" : "" %>">
+  <%= f.url_field url_attr, class: "form-control form-control-sm",
+        placeholder: "https://images.unsplash.com/...",
+        id: "#{uid}_url_input" %>
+  <% if has_file %>
+    <div class="form-check mt-1">
+      <input type="checkbox" class="form-check-input" id="<%= uid %>_remove"
+             name="<%= f.object_name %>[<%= remove_attr %>]" value="1">
+      <label class="form-check-label small text-danger" for="<%= uid %>_remove">
+        Remove the currently uploaded file
+      </label>
+    </div>
+  <% end %>
+</div>
+
+<div id="<%= uid %>_file_panel" class="<%= mode == "url" ? "d-none" : "" %>">
+  <%= f.file_field file_attr, accept: "image/*", class: "form-control form-control-sm",
+        id: "#{uid}_file_input" %>
+  <div class="form-text">Upload replaces the current image.</div>
+</div>
+
+<script>
+(function() {
+  var u = "<%= uid %>";
+  var urlRadio  = document.getElementById(u + "_url_mode");
+  var fileRadio = document.getElementById(u + "_file_mode");
+  var urlPanel  = document.getElementById(u + "_url_panel");
+  var filePanel = document.getElementById(u + "_file_panel");
+
+  function activate(mode) {
+    if (mode === "url") {
+      urlPanel.classList.remove("d-none");
+      filePanel.classList.add("d-none");
+      var fi = document.getElementById(u + "_file_input");
+      if (fi) fi.value = "";
+      var rm = document.getElementById(u + "_remove");
+      if (rm) rm.checked = true;
+    } else {
+      filePanel.classList.remove("d-none");
+      urlPanel.classList.add("d-none");
+      var ui = document.getElementById(u + "_url_input");
+      if (ui) ui.value = "";
+      var rm = document.getElementById(u + "_remove");
+      if (rm) rm.checked = false;
+    }
+  }
+
+  if (urlRadio)  urlRadio.addEventListener("change",  function() { if (this.checked) activate("url"); });
+  if (fileRadio) fileRadio.addEventListener("change", function() { if (this.checked) activate("file"); });
+})();
+</script>

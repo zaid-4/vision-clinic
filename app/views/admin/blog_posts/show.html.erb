@@ -25,8 +25,8 @@
 <div class="row g-3">
   <div class="col-md-4">
     <div class="card border-0 shadow-sm">
-      <% if @post.cover_image.attached? %>
-        <%= image_tag @post.cover_image, class: "card-img-top", style: "height:180px;object-fit:cover" %>
+      <% if (post_thumb = record_image_url(@post, field: :cover_image)) %>
+        <%= image_tag post_thumb, class: "card-img-top", style: "height:180px;object-fit:cover" %>
       <% end %>
       <div class="card-body">
         <dl class="mb-0">

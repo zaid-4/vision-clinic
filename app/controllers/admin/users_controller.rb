@@ -33,7 +33,14 @@ class Admin::UsersController < Admin::BaseController
 
   def update
     @user = find_user
-    if @user.update(user_params)
+    params_to_use = user_params
+    if params_to_use[:password].blank?
+      params_to_use = params_to_use.except(:password, :password_confirmation)
+      result = @user.update_without_password(params_to_use)
+    else
+      result = @user.update(params_to_use)
+    end
+    if result
       redirect_to admin_user_path(@user), notice: "User updated."
     else
       render :edit, status: :unprocessable_entity

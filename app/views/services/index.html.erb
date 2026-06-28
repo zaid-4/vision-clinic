@@ -19,9 +19,9 @@
         <div class="col-md-6 col-lg-4">
           <div class="card h-100 border-0 shadow-sm service-card"
                style="border-radius:16px;transition:transform .2s,box-shadow .2s;overflow:hidden">
-            <% if svc.image.attached? %>
+            <% if (svc_img = record_image_url(svc)) %>
               <div style="height:200px;overflow:hidden">
-                <%= image_tag svc.image, class: "w-100 h-100", style: "object-fit:cover" %>
+                <%= image_tag svc_img, class: "w-100 h-100", style: "object-fit:cover" %>
               </div>
             <% else %>
               <div class="d-flex align-items-center justify-content-center"

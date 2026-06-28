@@ -31,14 +31,9 @@
       <%= f.text_area :excerpt, class: "form-control", rows: 2, placeholder: "Short summary shown in listing pages..." %>
     </div>
     <div class="col-12">
-      <label class="form-label fw-semibold">Cover Image</label>
-      <%= f.file_field :cover_image, class: "form-control", accept: "image/*" %>
-      <% if post.cover_image.attached? %>
-        <div class="mt-2">
-          <%= image_tag post.cover_image, style: "max-height:120px;object-fit:cover;border-radius:6px" %>
-          <small class="text-muted d-block mt-1">Upload a new image to replace the current one.</small>
-        </div>
-      <% end %>
+      <%= render "shared/image_field", f: f, record: post,
+            url_attr: :cover_image_url, file_attr: :cover_image,
+            remove_attr: "remove_cover_image", label: "Cover Image" %>
     </div>
     <div class="col-12">
       <label class="form-label fw-semibold">Body <span class="text-danger">*</span></label>

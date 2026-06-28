@@ -26,8 +26,8 @@
           <tr>
             <td class="text-muted small"><%= svc.position %></td>
             <td>
-              <% if svc.image.attached? %>
-                <%= image_tag svc.image, class: "rounded border", style: "width:48px;height:36px;object-fit:cover" %>
+              <% if (svc_thumb = record_image_url(svc)) %>
+                <%= image_tag svc_thumb, class: "rounded border", style: "width:48px;height:36px;object-fit:cover" %>
               <% else %>
                 <div class="rounded border d-flex align-items-center justify-content-center bg-light"
                      style="width:48px;height:36px;color:#94a3b8;font-size:1.1rem">

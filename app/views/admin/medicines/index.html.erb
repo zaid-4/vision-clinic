@@ -24,8 +24,8 @@
           <tr>
             <td>
               <div class="d-flex align-items-center gap-2">
-                <% if med.image.attached? %>
-                  <%= image_tag med.image, class: "rounded border", style: "width:36px;height:36px;object-fit:cover" %>
+                <% if (med_img = record_image_url(med)) %>
+                  <%= image_tag med_img, class: "rounded border", style: "width:36px;height:36px;object-fit:cover" %>
                 <% else %>
                   <div class="rounded border d-flex align-items-center justify-content-center bg-light"
                        style="width:36px;height:36px;color:#94a3b8">

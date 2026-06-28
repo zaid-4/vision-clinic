@@ -31,6 +31,7 @@ class Admin::PagesController < Admin::BaseController
 
   def update
     authorize @page
+    @page.cover_image.purge if params[:page][:remove_cover_image] == "1"
     if @page.update(page_params)
       redirect_to admin_page_path(@page), notice: "Page updated."
     else
@@ -55,6 +56,6 @@ class Admin::PagesController < Admin::BaseController
   end
 
   def page_params
-    params.require(:page).permit(:title, :published, :body)
+    params.require(:page).permit(:title, :published, :body, :cover_image, :cover_image_url)
   end
 end

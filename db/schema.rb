@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_28_114227) do
+ActiveRecord::Schema[8.0].define(version: 2026_06_28_131713) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -103,6 +103,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_28_114227) do
     t.string "excerpt"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "cover_image_url"
     t.index ["author_id"], name: "index_blog_posts_on_author_id"
     t.index ["blog_category_id"], name: "index_blog_posts_on_blog_category_id"
     t.index ["slug"], name: "index_blog_posts_on_slug", unique: true
@@ -179,6 +180,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_28_114227) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "price_cents", default: 0, null: false
+    t.string "image_url"
     t.index ["name"], name: "index_medicines_on_name"
   end
 
@@ -188,6 +190,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_28_114227) do
     t.boolean "published", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "cover_image_url"
     t.index ["slug"], name: "index_pages_on_slug", unique: true
   end
 
@@ -277,6 +280,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_28_114227) do
     t.string "slug", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "image_url"
     t.index ["position"], name: "index_services_on_position"
     t.index ["published"], name: "index_services_on_published"
     t.index ["slug"], name: "index_services_on_slug", unique: true

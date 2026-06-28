@@ -2,8 +2,8 @@
 
 <%# Hero with image or gradient %>
 <section style="position:relative;overflow:hidden;min-height:360px">
-  <% if @service.image.attached? %>
-    <div style="position:absolute;inset:0;background-image:url('<%= url_for(@service.image) %>');background-size:cover;background-position:center"></div>
+  <% if (svc_img = record_image_url(@service)) %>
+    <div style="position:absolute;inset:0;background-image:url('<%= svc_img %>');background-size:cover;background-position:center"></div>
     <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(15,23,42,.85) 0%,rgba(29,78,216,.75) 100%)"></div>
   <% else %>
     <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1d4ed8 100%)"></div>

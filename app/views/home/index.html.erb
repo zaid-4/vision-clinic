@@ -101,8 +101,8 @@
                style="border-color:#e2e8f0!important;transition:box-shadow .2s,transform .2s"
                onmouseover="this.style.boxShadow='0 8px 30px rgba(0,0,0,.1)';this.style.transform='translateY(-4px)'"
                onmouseout="this.style.boxShadow='';this.style.transform=''">
-            <% if svc.image.attached? %>
-              <%= image_tag svc.image, class: "rounded-3 mb-3 w-100",
+            <% if (svc_img = record_image_url(svc)) %>
+              <%= image_tag svc_img, class: "rounded-3 mb-3 w-100",
                     style: "height:140px;object-fit:cover" %>
             <% else %>
               <div class="service-icon">
@@ -247,8 +247,8 @@
       <% @recent_posts.each do |post| %>
         <div class="col-lg-4">
           <div class="card border-0 shadow-sm h-100 overflow-hidden">
-            <% if post.cover_image.attached? %>
-              <%= image_tag post.cover_image, class: "card-img-top", style: "height:200px;object-fit:cover" %>
+            <% if (home_post_img = record_image_url(post, field: :cover_image)) %>
+              <%= image_tag home_post_img, class: "card-img-top", style: "height:200px;object-fit:cover" %>
             <% else %>
               <div class="d-flex align-items-center justify-content-center" style="height:160px;background:linear-gradient(135deg,#dbeafe,#bfdbfe)">
                 <i class="bi bi-newspaper" style="font-size:2.5rem;color:#1d4ed8;opacity:.5"></i>
