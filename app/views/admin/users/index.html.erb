@@ -19,6 +19,9 @@
         </tr>
       </thead>
       <tbody>
+        <% if @users.empty? %>
+          <tr><td colspan="6" class="text-center text-muted py-4">No users found.</td></tr>
+        <% end %>
         <% @users.each do |user| %>
           <tr>
             <td class="fw-semibold"><%= user.name %></td>
@@ -41,3 +44,5 @@
     </table>
   </div>
 </div>
+
+<%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>

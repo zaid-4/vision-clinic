@@ -2,7 +2,7 @@ class Admin::UsersController < Admin::BaseController
   before_action :require_full_admin!
 
   def index
-    @users = User.order(:name)
+    @pagy, @users = pagy(User.order(:name))
   end
 
   def show

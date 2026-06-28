@@ -14,7 +14,7 @@ class Admin::AuditLogController < Admin::BaseController
       @versions = @versions.where(whodunnit: params[:whodunnit])
     end
 
-    @versions = @versions.limit(200)
+    @pagy, @versions = pagy(@versions, limit: 50)
     @item_types = AUDITED_TYPES
     @users = User.order(:name).pluck(:name, :id)
   end

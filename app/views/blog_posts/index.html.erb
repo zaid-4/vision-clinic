@@ -71,6 +71,19 @@
           <% end %>
         </div>
       </div>
+
+      <% if @popular_tags&.any? %>
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-white fw-semibold border-bottom">Popular Tags</div>
+          <div class="card-body">
+            <% @popular_tags.each do |tag| %>
+              <span class="badge bg-light text-dark border me-1 mb-1" style="font-size:.85rem">
+                <%= tag.name %>
+              </span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
     </div>
   </div>
 </div>

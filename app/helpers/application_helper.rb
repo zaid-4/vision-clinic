@@ -1,4 +1,5 @@
 module ApplicationHelper
+  include Pagy::Frontend
   EVENT_BADGE_COLORS = { "create" => "success", "update" => "primary", "destroy" => "danger" }.freeze
 
   def event_badge_color(event)

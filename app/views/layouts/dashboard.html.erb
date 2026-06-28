@@ -40,7 +40,7 @@
 
       <main class="main-content p-4">
         <% if notice.present? %>
-          <div class="alert alert-success alert-dismissible fade show" role="alert">
+          <div class="alert alert-success alert-dismissible fade show js-auto-dismiss" role="alert">
             <%= notice %>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
           </div>
@@ -55,5 +55,16 @@
         <%= yield %>
       </main>
     </div>
+
+    <script>
+      document.addEventListener("turbo:load", function() {
+        document.querySelectorAll(".js-auto-dismiss").forEach(function(el) {
+          setTimeout(function() {
+            el.classList.remove("show");
+            setTimeout(function() { el.remove(); }, 300);
+          }, 4000);
+        });
+      });
+    </script>
   </body>
 </html>

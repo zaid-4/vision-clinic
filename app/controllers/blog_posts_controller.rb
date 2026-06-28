@@ -8,6 +8,12 @@ class BlogPostsController < ApplicationController
     end
 
     @categories = BlogCategory.ordered
+    @popular_tags = BlogTag.joins(:blog_posts)
+                           .merge(BlogPost.published)
+                           .group("blog_tags.id")
+                           .order("count_all desc")
+                           .limit(15)
+                           .select("blog_tags.*, COUNT(*) as count_all")
   end
 
   def show

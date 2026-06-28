@@ -2,9 +2,9 @@ class Reception::AppointmentsController < Reception::BaseController
   before_action :set_appointment, only: [ :show, :edit, :update, :confirm, :check_in, :cancel, :no_show ]
 
   def index
-    @appointments = policy_scope(Appointment)
-                      .includes(:patient_profile, :doctor_profile)
-                      .order(scheduled_at: :desc)
+    @pagy, @appointments = pagy(
+      policy_scope(Appointment).includes(:patient_profile, :doctor_profile).order(scheduled_at: :desc)
+    )
   end
 
   def show

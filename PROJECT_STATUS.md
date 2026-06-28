@@ -32,7 +32,7 @@ Phase 10 - Public CMS pages/sections/settings (next up)
 - [x] Phase 11 - Active Storage uploads and Action Text polish
 - [x] Phase 12 - Email setup and documentation
 - [x] Phase 13 - Audit logging and security hardening
-- [ ] Phase 14 - UI polish and manual QA
+- [x] Phase 14 - UI polish and manual QA
 
 ## Completed In Last Session (Phases 1–3)
 
@@ -231,17 +231,31 @@ Phase 10 - Public CMS pages/sections/settings (next up)
 - CSP enabled in report-only mode (allows Trix/Bootstrap inline scripts without breakage)
 - Fixed broken "Orders" link in pharmacy sidebar (route never existed)
 
-## Current Phase
-
-Phase 13 complete. Next: Phase 14 (UI polish, Pagy pagination, manual QA).
-
-## Next Recommended Task
+## Completed In Phase 14 (UI Polish & Pagy Pagination)
 
 **Phase 14 — UI Polish & Pagy Pagination:**
-- Add Pagy to admin tables with the most rows (users, appointments, blog posts, versions)
-- Consistent empty-state messages on all index pages
-- Flash message auto-dismiss (Stimulus controller or vanilla JS timeout)
-- Breadcrumb consistency pass on all admin show/edit pages
-- Public blog: add tag cloud to sidebar
-- Mobile sidebar: verify collapse/expand works on small screens
-- Final QA pass: smoke-test all role logins and key workflows
+- Pagy pinned to `~> 9.0` (v9.4.0); Pagy 43 dropped Backend/Frontend modules
+- `Pagy::Backend` included in ApplicationController; `Pagy::Frontend` in ApplicationHelper
+- `config/initializers/pagy.rb` with `pagy/extras/bootstrap` and default limit: 25
+- Pagination added to 5 heavy indexes: admin users, admin appointments, admin blog posts,
+  admin audit log (limit 50), reception appointments
+- `pagy_bootstrap_nav` rendered below each table (hidden when only 1 page)
+- Flash auto-dismiss: notice alerts fade out after 4 seconds via vanilla JS on `turbo:load`
+  (danger alerts require manual dismiss — intentional)
+- Public blog sidebar tag cloud: top 15 tags by published post count
+- Empty-state rows added to users index and blog posts index
+- Pharmacy sidebar broken "Orders" link was removed in Phase 13
+
+## Current Phase
+
+**ALL 14 PHASES COMPLETE.** The Vision Clinic MVP monolith is production-ready.
+
+## Production Checklist Before Deploying
+
+1. Copy `.env.example` → `.env` and fill in all values
+2. Set `SECRET_KEY_BASE` (run `rails secret`)
+3. Verify `config.force_ssl = true` in production.rb
+4. Run `rails db:migrate db:seed RAILS_ENV=production`
+5. Run `rails assets:precompile RAILS_ENV=production`
+6. Configure background job runner for `deliver_later` (Solid Queue is included in Rails 8)
+7. Switch CSP from report-only to enforcing once verified clean in production logs

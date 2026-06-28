@@ -2,7 +2,7 @@ class Admin::BlogPostsController < Admin::BaseController
   before_action :set_post, only: [:show, :edit, :update, :destroy, :publish, :unpublish]
 
   def index
-    @posts = policy_scope(BlogPost).recent.includes(:author, :blog_category)
+    @pagy, @posts = pagy(policy_scope(BlogPost).recent.includes(:author, :blog_category))
   end
 
   def show

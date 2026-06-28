@@ -52,7 +52,7 @@ gem "pundit"
 gem "pg_search"
 
 # Pagination
-gem "pagy"
+gem "pagy", "~> 9.0"
 
 # SEO-friendly slugs
 gem "friendly_id"
